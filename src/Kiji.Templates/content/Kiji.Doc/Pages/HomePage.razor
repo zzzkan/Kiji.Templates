@@ -2,22 +2,31 @@
 @inject SiteInfo Site
 @inject ContentCollection<Article> Articles
 
-<PageHead Title="Home" />
+<PageHead />
 <div class="hero">
     <h1>@Site.Name</h1>
-    <p class="lede">@Site.Description</p>
-</div>
-<section class="pitch" aria-label="Documentation overview">
-    @foreach (var article in Articles.OrderBy(article => article.Content.FrontMatter.Order).ThenBy(article =>
-    article.Slug, StringComparer.Ordinal))
+    <p>@Site.Description</p>
+    @if (Articles.InOrder().FirstOrDefault() is { } first)
     {
-        var frontMatter = article.Content.FrontMatter;
-        <article>
-            <h2>
-                <a
-                href="@Site.ResolveUrl($"docs/{Uri.EscapeDataString(article.Slug)}/").AbsolutePath">@frontMatter.Title</a>
-            </h2>
-            <p>@frontMatter.Description</p>
-        </article>
+        <a href="@Site.ResolveUrl(first.UrlPath).AbsolutePath">Read the docs</a>
     }
-</section>
+</div>
+@foreach (var section in Articles.BySection())
+{
+    <section>
+        @if (section.Key.Length > 0)
+        {
+            <h2>@section.Key</h2>
+        }
+        <ul>
+            @foreach (var article in section)
+            {
+                var frontMatter = article.Content.FrontMatter;
+                <li>
+                    <a href="@Site.ResolveUrl(article.UrlPath).AbsolutePath">@frontMatter.Title</a>
+                    <p>@frontMatter.Description</p>
+                </li>
+            }
+        </ul>
+    </section>
+}

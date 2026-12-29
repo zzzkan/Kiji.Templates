@@ -5,6 +5,9 @@ namespace Kiji.Doc.Models;
 
 public sealed record Article(string Slug, MarkdownContent<FrontMatter> Content)
 {
+    public string UrlPath => $"docs/{Slug}/";
+    public string Section => Content.FrontMatter.Section ?? string.Empty;
+
     public static Article Create(MarkdownContent<FrontMatter> content)
     {
         if (string.IsNullOrWhiteSpace(content.FrontMatter.Title))
