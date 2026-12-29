@@ -75,20 +75,40 @@ old demos in `artifacts/demos` and `dist`, and do not archive copies in `TestRes
 
 - Review each change to the inline ARIA expectations in `InteractiveTests.cs` and
   `BlogTests.cs`. ARIA checks do not cover styling, so for layout changes, inspect
-  desktop and mobile screenshots, including the Blog home, post, and dark post views.
-- For Fluent changes, inspect the home page at desktop and mobile widths and in dark
-  mode. `FluentTests.cs` checks RCL assets, filtering, keyboard activation, and
-  subpath links with and without JavaScript. Keep the site free of Blazor runtime requests.
-- For Doc changes, inspect the home page and an article at desktop and mobile widths
-  and in dark mode. `DocTests.cs` checks ordered navigation, active links, mobile
-  keyboard navigation without JavaScript, subpath links, and Prism syntax
-  highlighting. `DocAuthoringTests.cs` checks discovery, ordering, sitemap entries,
-  and diagnostics for missing titles or duplicate routes.
+  the screenshots described in the next section.
+- For Blog changes, inspect the home page, `/posts/`, a tag page, and a post.
+  `BlogTests.cs` checks the archive, tags, and links between posts.
+  `BlogAuthoringTests.cs` checks drafts, invalid tags, and the feed limit.
+- For Interactive changes, inspect every page in the light and dark themes.
+  `InteractiveTests.cs` checks the color theme, the mobile menu, the counter, and a
+  failed weather request.
+- For Fluent changes, inspect the home page and `/resources/`. `FluentTests.cs` checks
+  RCL assets, filtering, shareable filter addresses, keyboard activation, and subpath
+  links with and without JavaScript. Keep the site free of Blazor runtime requests.
+- For Doc changes, inspect the home page and an article. `DocTests.cs` checks ordered
+  navigation, active links, the outline, previous and next links, copying code, mobile
+  keyboard navigation without JavaScript, subpath links, and Prism syntax highlighting.
+  `DocAuthoringTests.cs` checks discovery, sections, ordering, callouts, sitemap
+  entries, and diagnostics for missing titles or duplicate routes.
 - Add checks only for new behavior. After changing exclusions, verify installation
   from a directory. After changing preview or clean behavior, run `dotnet watch` or
   `dotnet clean` in a generated project.
 - Stop every preview process and dispose browsers even on failure. Keep useful
   diagnostics during cleanup, and report which checks completed and any limitations.
+
+## Screenshots
+
+`images/<template>/` holds each page at desktop width, at mobile width, and in dark
+mode. `images/<template>.png` is the first screen of the home page for the README.
+After a change to a page's appearance, build the demos as described above, capture
+every page again, and commit the images with the change:
+
+```pwsh
+dotnet run .github/scripts/capture-screenshots.cs -- dist images
+```
+
+The script uses the Chromium that the tests install. It fails when a page or one of
+its files is missing. Add new pages to the `pages` table in the script.
 
 ## Releases
 
