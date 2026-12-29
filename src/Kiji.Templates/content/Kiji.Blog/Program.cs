@@ -19,9 +19,17 @@ builder.UseSiteInfo(new SiteInfo
 });
 
 builder.AddMarkdownContent<PostFrontMatter, BlogPost>(BlogPost.Create,
-    options => options.Directory = "content/posts");
+    options =>
+    {
+        options.Directory = "content/posts";
+        options.FileFilter = IsVisible;
+    });
 builder.AddMarkdownContent<PageFrontMatter, SitePage>(SitePage.Create,
-    options => options.Directory = "content/pages");
+    options =>
+    {
+        options.Directory = "content/pages";
+        options.FileFilter = IsVisible;
+    });
 
 builder.UseNotFoundPage<NotFound>();
 builder.UseDefaultLayout<MainLayout>();
@@ -39,3 +47,5 @@ builder.AddRssFeed(services => services.GetRequiredService<ContentCollection<Blo
 builder.AddSitemap();
 
 await builder.Build().RunAsync();
+
+bool IsVisible(FileInfo file) => builder.Environment.IsDevelopment() || !ContentSlug.IsDraft(file.FullName);
