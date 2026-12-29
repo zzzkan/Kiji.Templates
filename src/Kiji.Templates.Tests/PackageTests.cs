@@ -48,7 +48,7 @@ public sealed class PackageTests(TemplateFixture fixture)
         Assert.NotNull(archive.GetEntry(root + "lib/bootstrap/dist/css/bootstrap.min.css"));
         Assert.NotNull(archive.GetEntry(root + "lib/bootstrap/dist/css/bootstrap.min.css.map"));
         using var bootstrap = new StreamReader(Assert.IsType<ZipArchiveEntry>(archive.GetEntry(root + "lib/bootstrap/LICENSE.txt")).Open());
-        Assert.Contains("Copyright (c) 2011-2024 The Bootstrap Authors", bootstrap.ReadToEnd());
+        Assert.Contains("Copyright (c) 2011-2026 The Bootstrap Authors", bootstrap.ReadToEnd());
         using var notices = new StreamReader(Assert.IsType<ZipArchiveEntry>(archive.GetEntry(root + "THIRD-PARTY-NOTICES.txt")).Open());
         var text = notices.ReadToEnd();
         Assert.Contains("Copyright (c) .NET Foundation and Contributors", text);

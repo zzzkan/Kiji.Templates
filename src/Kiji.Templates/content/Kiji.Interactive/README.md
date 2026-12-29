@@ -1,7 +1,7 @@
 # Kiji.Interactive
 
 The Home, Counter, and Weather pages follow the .NET 10 Blazor WebAssembly
-template and use Bootstrap 5.3.3, Bootstrap Icons, and scoped Razor CSS. Kiji
+template and use Bootstrap 5.3.9, Bootstrap Icons, and scoped Razor CSS. Kiji
 renders them as static HTML, and the collocated `.razor.js` files handle the
 navigation menu, counter, and weather request in the browser.
 
