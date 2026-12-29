@@ -24,12 +24,15 @@ public sealed class BlogAuthoringTests(TemplateFixture fixture)
                 ---
                 title: {{post.Slug}}
                 description: Added during template verification.
-                date: 2026-03-01T09:00:00Z
+                date: 2026-06-01T09:00:00Z
                 ---
 
                 This **new post** must be published automatically.
                 """, TestContext.Current.CancellationToken);
         }
+        for (var day = 1; day <= 20; day++)
+            await File.WriteAllTextAsync(Path.Combine(site.Project, "content", "posts", $"older-{day}.md"),
+                $"---\ntitle: Older {day}\ndate: 2024-01-{day:00}\n---\n", TestContext.Current.CancellationToken);
         var pages = new[]
         {
             (File: "reading/index.md", Slug: "reading"),
@@ -57,15 +60,17 @@ public sealed class BlogAuthoringTests(TemplateFixture fixture)
         await fixture.Publish(site);
 
         var home = await File.ReadAllTextAsync(Path.Combine(site.Output, "index.html"), TestContext.Current.CancellationToken);
-        Assert.Contains("<title>Home - Kiji Blog</title>", home);
+        Assert.Contains("<title>Kiji Blog</title>", home);
         Assert.Contains("A place for small notes</h1>", home);
+        Assert.Equal(5, Regex.Count(home, "class=\"entry-title\""));
         var items = XDocument.Load(Path.Combine(site.Output, "feed.xml")).Root!.Element("channel")!.Elements("item").ToArray();
-        Assert.Equal(4, items.Length);
+        Assert.Equal(20, items.Length);
         Assert.Equal(posts.Select(post => post.Slug), items.Take(2).Select(item => item.Element("title")!.Value));
+        Assert.Equal("Older 7", items[^1].Element("title")!.Value);
         XNamespace sitemapNamespace = "http://www.sitemaps.org/schemas/sitemap/0.9";
         var sitemapUrls = XDocument.Load(Path.Combine(site.Output, "sitemap.xml"))
             .Descendants(sitemapNamespace + "loc").Select(location => location.Value).ToArray();
-        Assert.Equal(9, sitemapUrls.Length);
+        Assert.Equal(36, sitemapUrls.Length);
         foreach (var post in posts)
         {
             Assert.Contains($"href=\"{site.Prefix}posts/{post.Slug}/\"", home);
@@ -86,6 +91,42 @@ public sealed class BlogAuthoringTests(TemplateFixture fixture)
             Assert.DoesNotContain(items, item => item.Element("title")!.Value == page.Slug);
             Assert.Contains($"https://example.com{site.Prefix}{page.Slug}/", sitemapUrls);
         }
+    }
+
+    [Fact]
+    public async Task DraftsAreLeftOutOfThePublishedSite()
+    {
+        var site = await fixture.GenerateSite("blog", subpath: false, scenario: "drafts");
+        foreach (var file in new[] { "posts/_draft-file.md", "posts/_draft-bundle/index.md", "pages/_draft-page.md" })
+        {
+            var path = Path.Combine(site.Project, "content", file);
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            var postFields = file.StartsWith("posts/", StringComparison.Ordinal) ? "date: 2026-06-01\ntags: [unfinished]\n" : "";
+            await File.WriteAllTextAsync(path, $"---\ntitle: Unfinished\n{postFields}---\n\nNot ready.\n",
+                TestContext.Current.CancellationToken);
+        }
+        await fixture.Publish(site);
+
+        Assert.Equal(["finding-notes-again", "first-note", "keeping-a-notebook", "notes-from-a-walk"],
+            Directory.GetDirectories(Path.Combine(site.Output, "posts")).Select(Path.GetFileName).Order());
+        Assert.False(Directory.Exists(Path.Combine(site.Output, "_draft-page")));
+        foreach (var file in Directory.EnumerateFiles(site.Output, "*", SearchOption.AllDirectories)
+            .Where(file => Path.GetExtension(file) is ".html" or ".xml"))
+            Assert.DoesNotContain("unfinished", await File.ReadAllTextAsync(file, TestContext.Current.CancellationToken),
+                StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("[a/b]")]
+    public async Task InvalidTagsFailThePublishAndNameTheFile(string tags)
+    {
+        var site = await fixture.GenerateSite("blog", subpath: false, scenario: tags == "" ? "empty-tags" : "slash-tag");
+        await File.WriteAllTextAsync(Path.Combine(site.Project, "content", "posts", "mistake.md"),
+            $"---\ntitle: Mistake\ndate: 2026-06-01\ntags: {tags}\n---\n", TestContext.Current.CancellationToken);
+
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(() => fixture.Publish(site));
+        Assert.Contains("mistake.md: tags must be a list of names", exception.Message);
     }
 
     [Theory]

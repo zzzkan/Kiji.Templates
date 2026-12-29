@@ -34,16 +34,29 @@ builder.AddMarkdownContent<PageFrontMatter, SitePage>(SitePage.Create,
 builder.UseNotFoundPage<NotFound>();
 builder.UseDefaultLayout<MainLayout>();
 
-builder.AddPageParameters<Post>(services => services.GetRequiredService<ContentCollection<BlogPost>>()
-    .Select(post => new { post.Slug, PostContent = post }));
+builder.AddPageParameters<Post>(services =>
+{
+    var posts = services.GetRequiredService<ContentCollection<BlogPost>>().NewestFirst().ToArray();
+    return posts.Select((post, index) => new
+    {
+        post.Slug,
+        PostContent = post,
+        Newer = posts.ElementAtOrDefault(index - 1),
+        Older = posts.ElementAtOrDefault(index + 1),
+    });
+});
+builder.AddPageParameters<TagPage>(services => services.GetRequiredService<ContentCollection<BlogPost>>()
+    .SelectMany(post => post.Content.FrontMatter.Tags)
+    .Distinct(StringComparer.Ordinal)
+    .Select(tag => new { Tag = tag }));
 builder.AddPageParameters<Page>(services => services.GetRequiredService<ContentCollection<SitePage>>()
     .Select(page => new { page.Slug, PageContent = page }));
 
 builder.AddRssFeed(services => services.GetRequiredService<ContentCollection<BlogPost>>()
-    .OrderByDescending(post => post.Content.FrontMatter.Date)
-    .ThenBy(post => post.Slug, StringComparer.Ordinal)
+    .NewestFirst()
+    .Take(20)
     .Select(post => new FeedItem(post.Content.FrontMatter.Title, post.Content.FrontMatter.Description,
-        post.Content.FrontMatter.Date, $"posts/{Uri.EscapeDataString(post.Slug)}/")));
+        post.Content.FrontMatter.Date, post.RelativePath)));
 builder.AddSitemap();
 
 await builder.Build().RunAsync();
