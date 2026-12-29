@@ -1,5 +1,7 @@
+using System.Net;
 using System.Text.Encodings.Web;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using Xunit;
 
@@ -33,6 +35,10 @@ public sealed class TemplateParameterTests(TemplateFixture fixture)
         await fixture.Publish(site);
         var html = await File.ReadAllTextAsync(Path.Combine(site.Output, "index.html"), TestContext.Current.CancellationToken);
         Assert.Contains("lang=\"ja\"", html);
+        Assert.Equal(siteName, HeadValue(html, "<title>(.*?)</title>"));
+        Assert.Equal(description, HeadValue(html, "<meta name=\"description\" content=\"(.*?)\""));
+        Assert.Contains("<meta charset=\"utf-8\"", html);
+        Assert.Contains("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"", html);
         if (kind == "blog")
         {
             var feed = XDocument.Load(Path.Combine(site.Output, "feed.xml"));
@@ -42,4 +48,7 @@ public sealed class TemplateParameterTests(TemplateFixture fixture)
             Assert.Equal("ja", channel.Element("language")!.Value);
         }
     }
+
+    private static string HeadValue(string html, string pattern) =>
+        WebUtility.HtmlDecode(Regex.Match(html, pattern, RegexOptions.Singleline).Groups[1].Value);
 }
