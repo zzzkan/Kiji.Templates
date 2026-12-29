@@ -1,10 +1,10 @@
 Third-party notices for Kiji Fluent
 
-Microsoft Fluent UI Blazor 5.0.1
-Source: https://github.com/microsoft/fluentui-blazor/tree/e31b214c2c1b499f0322013bdc2f1c4f05e3f5d0
+Microsoft Fluent UI Blazor 5.1.0
+Source: https://github.com/microsoft/fluentui-blazor/tree/a257ca53f747596029ec6dbe8d83357306a9bb97
 
 The published _content/Microsoft.FluentUI.AspNetCore.Components/ assets also
-include Fluent UI Web Components 3.1.3, Fluent UI Tokens 1.0.0-alpha.24,
+include Fluent UI Web Components 3.2.1, Fluent UI Tokens 1.0.0-alpha.24,
 FAST Element 3.0.4, and the focusgroup polyfill 1.6.0, all under the MIT license.
 Sources: https://github.com/microsoft/fluentui
      https://github.com/microsoft/fast
@@ -36,7 +36,7 @@ Fluent UI asset notice: Usage of the fonts and icons referenced in Fluent UI Rea
 is subject to the terms listed at https://aka.ms/fluentui-assets-license.
 
 Bootstrap (used by reboot.css)
-Source: https://github.com/microsoft/fluentui-blazor/blob/e31b214c2c1b499f0322013bdc2f1c4f05e3f5d0/THIRD-PARTY-NOTICES.TXT
+Source: https://github.com/microsoft/fluentui-blazor/blob/a257ca53f747596029ec6dbe8d83357306a9bb97/THIRD-PARTY-NOTICES.TXT
 
 The MIT License (MIT)
 
