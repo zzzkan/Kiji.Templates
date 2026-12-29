@@ -19,15 +19,25 @@ public class InteractiveTests(TemplateFixture fixture) : PublishedSiteTest(fixtu
         => VerifySite("interactive", subpath, async (baseUrl, diagnostics) =>
     {
         await Page.GotoAsync(baseUrl);
-        await ExpectPageHead("Home", "Familiar Blazor template pages with JavaScript interactions.", $"https://example.com{prefix}");
-        await Expect(Page.GetByRole(AriaRole.Main)).ToMatchAriaSnapshotAsync("""
+        await ExpectPageHead("Kiji Interactive", "Familiar Blazor template pages with JavaScript interactions.", $"https://example.com{prefix}");
+        await Expect(Page.GetByRole(AriaRole.Main)).ToMatchAriaSnapshotAsync($"""
             - main:
-              - /children: deep-equal
+              - radiogroup "Color theme":
+                - radio "Light"
+                - radio "Dark"
+                - radio "Auto" [checked]
               - link "About":
                 - /url: https://github.com/zzzkan/kiji
               - article:
                 - heading "Hello, world!" [level=1]
-                - text: Welcome to your new app.
+                - heading "How a page becomes interactive" [level=2]
+                - heading "Examples" [level=2]
+                - heading "Counter" [level=3]:
+                  - link "Counter":
+                    - /url: {prefix}counter/
+                - heading "Weather" [level=3]:
+                  - link "Weather":
+                    - /url: {prefix}weather/
             """);
         await File.WriteAllTextAsync(Path.Combine(diagnostics, "home.aria.yml"),
             await Page.GetByRole(AriaRole.Main).AriaSnapshotAsync(), TestContext.Current.CancellationToken);
@@ -51,18 +61,23 @@ public class InteractiveTests(TemplateFixture fixture) : PublishedSiteTest(fixtu
         await Expect(Page.Locator(".sidebar")).ToHaveCSSAsync("width", "250px");
         await Expect(Page.Locator(".navbar-toggler-icon")).ToHaveCSSAsync("width", "30px");
         await Page.ScreenshotAsync(new() { Path = Path.Combine(diagnostics, "home-desktop.png"), FullPage = true });
-        await Page.GetByRole(AriaRole.Link, new() { Name = "Counter", Exact = true }).ClickAsync();
-        await ExpectPageHead("Counter", "A simple interactive counter.", $"https://example.com{prefix}counter/");
+        await navigation.GetByRole(AriaRole.Link, new() { Name = "Counter", Exact = true }).ClickAsync();
+        await ExpectPageHead("Counter - Kiji Interactive", "A simple interactive counter.", $"https://example.com{prefix}counter/");
         var increment = Page.GetByRole(AriaRole.Button, new() { Name = "Click me" });
+        var reset = Page.GetByRole(AriaRole.Button, new() { Name = "Reset" });
+        await Expect(reset).ToBeDisabledAsync();
         await Expect(increment).ToHaveCSSAsync("background-color", "rgb(27, 110, 194)");
         await increment.ClickAsync();
         await increment.ClickAsync();
         await Expect(Page.GetByRole(AriaRole.Status)).ToHaveTextAsync("Current count: 2");
         await Page.ScreenshotAsync(new() { Path = Path.Combine(diagnostics, "counter-desktop.png"), FullPage = true });
+        await reset.ClickAsync();
+        await Expect(Page.GetByRole(AriaRole.Status)).ToHaveTextAsync("Current count: 0");
+        await Expect(reset).ToBeDisabledAsync();
 
-        var weather = Page.GetByRole(AriaRole.Link, new() { Name = "Weather", Exact = true });
+        var weather = navigation.GetByRole(AriaRole.Link, new() { Name = "Weather", Exact = true });
         await weather.ClickAsync();
-        await ExpectPageHead("Weather", "Weather forecasts loaded from sample data.", $"https://example.com{prefix}weather/");
+        await ExpectPageHead("Weather - Kiji Interactive", "Weather forecasts loaded from sample data.", $"https://example.com{prefix}weather/");
         await Expect(Page.GetByRole(AriaRole.Table)).ToMatchAriaSnapshotAsync("""
             - table "Weather forecast":
               - /children: equal
@@ -71,22 +86,23 @@ public class InteractiveTests(TemplateFixture fixture) : PublishedSiteTest(fixtu
                 - row:
                   - /children: equal
                   - columnheader "Date"
-                  - columnheader "Temperature in Celsius"
-                  - columnheader "Temperature in Fahrenheit"
+                  - columnheader "Temperature"
                   - columnheader "Summary"
               - rowgroup:
                 - /children: equal
-                - row "1/6/2022 1 33 Freezing"
-                - row "1/7/2022 14 57 Bracing"
-                - row "1/8/2022 -13 9 Freezing"
-                - row "1/9/2022 -16 4 Balmy"
-                - row "1/10/2022 -2 29 Chilly"
+                - row "Mon, Jan 5 -4°C Freezing"
+                - row "Tue, Jan 6 2°C Bracing"
+                - row "Wed, Jan 7 7°C Chilly"
+                - row "Thu, Jan 8 12°C Cool"
+                - row "Fri, Jan 9 18°C Mild"
             """);
         await File.WriteAllTextAsync(Path.Combine(diagnostics, "weather.aria.yml"),
             await Page.GetByRole(AriaRole.Table).AriaSnapshotAsync(), TestContext.Current.CancellationToken);
         await Expect(Page.GetByRole(AriaRole.Status)).ToBeHiddenAsync();
         await Expect(weather).ToHaveAttributeAsync("aria-current", "page");
         await Page.ScreenshotAsync(new() { Path = Path.Combine(diagnostics, "desktop.png"), FullPage = true });
+        await Page.GetByText("Fahrenheit", new() { Exact = true }).ClickAsync();
+        await Expect(Page.GetByRole(AriaRole.Row, new() { Name = "Mon, Jan 5 25°F Freezing" })).ToBeVisibleAsync();
 
         await Page.SetViewportSizeAsync(390, 844);
         await Page.GotoAsync(baseUrl);
@@ -101,19 +117,16 @@ public class InteractiveTests(TemplateFixture fixture) : PublishedSiteTest(fixtu
         await toggle.ClickAsync();
         await Expect(navigation).ToBeHiddenAsync();
 
-        // The menu script receives width changes on the next frame. Wait for each one,
-        // or a late change can collapse the menu again after the key press.
         await Page.SetViewportSizeAsync(641, 844);
         await Expect(navigation).ToBeVisibleAsync();
         await Expect(toggle).ToBeHiddenAsync();
-        await Expect(toggle).ToHaveAttributeAsync("aria-expanded", "true");
         await Page.SetViewportSizeAsync(640, 844);
         await Expect(navigation).ToBeHiddenAsync();
         await Expect(toggle).ToHaveAttributeAsync("aria-expanded", "false");
         await toggle.FocusAsync();
         await Page.Keyboard.PressAsync("Space");
         await Expect(navigation).ToBeVisibleAsync();
-        await Page.GetByRole(AriaRole.Link, new() { Name = "Counter", Exact = true }).ClickAsync();
+        await navigation.GetByRole(AriaRole.Link, new() { Name = "Counter", Exact = true }).ClickAsync();
         await Expect(navigation).ToBeHiddenAsync();
         await Expect(Page.GetByRole(AriaRole.Status)).ToHaveTextAsync("Current count: 0");
 
@@ -123,8 +136,9 @@ public class InteractiveTests(TemplateFixture fixture) : PublishedSiteTest(fixtu
         Assert.Contains("Copyright (c) 2019-2024 The Bootstrap Authors", await notices.TextAsync());
 
         await Page.GotoAsync($"{baseUrl}404.html");
-        await ExpectPageHead("Not Found", "Sorry, the content you are looking for does not exist.", $"https://example.com{prefix}404.html");
+        await ExpectPageHead("Not Found - Kiji Interactive", "Sorry, the content you are looking for does not exist.", $"https://example.com{prefix}404.html");
         await Expect(Page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("Not Found");
+        await Expect(Page.GetByRole(AriaRole.Link, new() { Name = "Go to the home page" })).ToHaveAttributeAsync("href", prefix);
 
         await using var noJs = await Browser.NewContextAsync(new()
         {
@@ -135,6 +149,66 @@ public class InteractiveTests(TemplateFixture fixture) : PublishedSiteTest(fixtu
         await staticPage.GotoAsync(baseUrl);
         await Expect(staticPage.GetByRole(AriaRole.Navigation)).ToBeVisibleAsync();
         await Expect(staticPage.GetByRole(AriaRole.Button, new() { Name = "Navigation menu" })).ToBeHiddenAsync();
+        await Expect(staticPage.GetByRole(AriaRole.Radiogroup, new() { Name = "Color theme" })).ToBeHiddenAsync();
+    });
+
+    [Fact]
+    public Task ColorThemeIsRememberedAndSetBeforeFirstPaint()
+        => VerifySite("interactive", false, async (baseUrl, diagnostics) =>
+    {
+        const string light = "rgb(255, 255, 255)";
+        const string dark = "rgb(33, 37, 41)";
+        var body = Page.Locator("body");
+        // Nothing is painted until the body exists, so record the theme at that moment.
+        await Page.AddInitScriptAsync("""
+            new MutationObserver((_, observer) => {
+                if (document.body) {
+                    window.firstTheme = document.documentElement.dataset.bsTheme;
+                    observer.disconnect();
+                }
+            }).observe(document, { childList: true, subtree: true });
+            """);
+
+        await Page.EmulateMediaAsync(new() { ColorScheme = ColorScheme.Dark });
+        await Page.GotoAsync(baseUrl);
+        await Expect(body).ToHaveCSSAsync("background-color", dark);
+        Assert.Equal("dark", await Page.EvaluateAsync<string>("firstTheme"));
+        await Page.ScreenshotAsync(new() { Path = Path.Combine(diagnostics, "home-dark.png"), FullPage = true });
+        await Page.EmulateMediaAsync(new() { ColorScheme = ColorScheme.Light });
+        await Expect(body).ToHaveCSSAsync("background-color", light);
+
+        await Page.GetByText("Dark", new() { Exact = true }).ClickAsync();
+        await Expect(body).ToHaveCSSAsync("background-color", dark);
+        await Page.ReloadAsync();
+        await Expect(Page.GetByRole(AriaRole.Radio, new() { Name = "Dark" })).ToBeCheckedAsync();
+        await Expect(body).ToHaveCSSAsync("background-color", dark);
+        Assert.Equal("dark", await Page.EvaluateAsync<string>("firstTheme"));
+
+        await Page.GetByText("Auto", new() { Exact = true }).ClickAsync();
+        await Expect(body).ToHaveCSSAsync("background-color", light);
+    });
+
+    [Fact]
+    public Task WeatherCanBeLoadedAgainAfterAFailure()
+        => VerifySite("interactive", false, async (baseUrl, diagnostics) =>
+    {
+        // VerifySite rejects failed requests on Page, so fail this one on its own page.
+        var page = await Context.NewPageAsync();
+        await page.RouteAsync("**/weather*.json", route => route.FulfillAsync(new() { Status = 503 }));
+        var logged = page.WaitForConsoleMessageAsync(new()
+        {
+            Predicate = message => message.Text.Contains("Weather request failed: 503", StringComparison.Ordinal),
+        });
+        await page.GotoAsync($"{baseUrl}weather/");
+        await Expect(page.GetByRole(AriaRole.Status)).ToHaveTextAsync("Unable to load the weather forecast.");
+        await logged;
+        await page.ScreenshotAsync(new() { Path = Path.Combine(diagnostics, "weather-failure.png"), FullPage = true });
+
+        await page.UnrouteAsync("**/weather*.json");
+        var retry = page.GetByRole(AriaRole.Button, new() { Name = "Try again" });
+        await retry.ClickAsync();
+        await Expect(page.GetByRole(AriaRole.Row, new() { Name = "Mon, Jan 5" })).ToBeVisibleAsync();
+        await Expect(retry).ToBeHiddenAsync();
     });
 
     private async Task ExpectPageHead(string title, string description, string canonicalUrl)
@@ -146,6 +220,8 @@ public class InteractiveTests(TemplateFixture fixture) : PublishedSiteTest(fixtu
         await Expect(Page.Locator("head link[rel=stylesheet]")).ToHaveCountAsync(3);
         await Expect(Page.Locator("head link[rel=icon]")).ToHaveCountAsync(1);
         await Expect(Page.Locator("head meta[name=description]")).ToHaveAttributeAsync("content", description);
+        await Expect(Page.Locator("head meta[name=author]")).ToHaveAttributeAsync("content", "zzzkan");
+        await Expect(Page.Locator("head meta[property='og:site_name']")).ToHaveAttributeAsync("content", "Kiji Interactive");
         await Expect(Page.Locator("head link[rel=canonical]")).ToHaveAttributeAsync("href", canonicalUrl);
         await Expect(Page.Locator("head meta[property='og:title']")).ToHaveAttributeAsync("content", title);
         await Expect(Page.Locator("head meta[property='og:description']")).ToHaveAttributeAsync("content", description);

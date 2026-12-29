@@ -1,7 +1,7 @@
 [
-  { "date": "2022-01-06", "temperatureC": 1, "summary": "Freezing" },
-  { "date": "2022-01-07", "temperatureC": 14, "summary": "Bracing" },
-  { "date": "2022-01-08", "temperatureC": -13, "summary": "Freezing" },
-  { "date": "2022-01-09", "temperatureC": -16, "summary": "Balmy" },
-  { "date": "2022-01-10", "temperatureC": -2, "summary": "Chilly" }
+  { "date": "2026-01-05", "temperatureC": -4, "summary": "Freezing" },
+  { "date": "2026-01-06", "temperatureC": 2, "summary": "Bracing" },
+  { "date": "2026-01-07", "temperatureC": 7, "summary": "Chilly" },
+  { "date": "2026-01-08", "temperatureC": 12, "summary": "Cool" },
+  { "date": "2026-01-09", "temperatureC": 18, "summary": "Mild" }
 ]
