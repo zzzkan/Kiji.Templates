@@ -44,8 +44,6 @@ h3 {
     padding: 4rem var(--page-gutter);
 }
 
-/* Header and footer */
-
 .site-header, .site-footer, nav {
     display: flex;
     flex-wrap: wrap;
@@ -101,8 +99,6 @@ main {
     margin: 0.25rem 0 0;
     color: var(--colorNeutralForeground2);
 }
-
-/* Sections */
 
 .hero {
     background: linear-gradient(120deg, var(--colorBrandBackground4Static), var(--colorBrandBackgroundStatic));
@@ -169,8 +165,6 @@ main {
 .hero .button-primary:hover {
     background: var(--colorBrandBackgroundInvertedHover);
 }
-
-/* Cards and lists */
 
 .fluent-card {
     padding: 1.5rem;
@@ -277,8 +271,6 @@ section > .fluent-grid + .button {
 .plan dd {
     margin: 0.25rem 0 0;
 }
-
-/* Resource library */
 
 .library-tools {
     align-items: center;
