@@ -100,15 +100,16 @@ old demos in `artifacts/demos` and `dist`, and do not archive copies in `TestRes
 
 `images/<template>/` holds each page at desktop width, at mobile width, and in dark
 mode. `images/<template>.png` is the first screen of the home page for the README.
-After a change to a page's appearance, build the demos as described above, capture
-every page again, and commit the images with the change:
+After a change to a page's appearance, build the demos as described above, delete the
+`images/<template>/` directories, capture every published page again, and commit the
+images with the change:
 
 ```pwsh
 dotnet run .github/scripts/capture-screenshots.cs -- dist images
 ```
 
-The script uses the Chromium that the tests install. It fails when a page or one of
-its files is missing. Add new pages to the `pages` table in the script.
+The script uses the Chromium that the tests install. It fails when a request for a page
+or one of its files fails.
 
 ## Releases
 

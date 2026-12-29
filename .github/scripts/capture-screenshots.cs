@@ -7,14 +7,6 @@
 using Microsoft.Playwright;
 
 const string baseUrl = "https://zzzkan.github.io/Kiji.Templates/";
-var pages = new Dictionary<string, string[]>
-{
-    ["kiji-minimal"] = [""],
-    ["kiji-blog"] = ["", "posts/", "tags/notebook/", "posts/keeping-a-notebook/", "about/", "policy/", "404.html"],
-    ["kiji-doc"] = ["", "docs/getting-started/", "docs/writing/", "docs/customizing/", "docs/deployment/", "404.html"],
-    ["kiji-interactive"] = ["", "counter/", "weather/", "404.html"],
-    ["kiji-fluent"] = ["", "resources/", "404.html"],
-};
 
 if (args is not [var demos, var images])
 {
@@ -25,13 +17,14 @@ if (args is not [var demos, var images])
 var failed = false;
 using var playwright = await Playwright.CreateAsync();
 await using var browser = await playwright.Chromium.LaunchAsync();
-await Task.WhenAll(pages.Select(async pair =>
+await Task.WhenAll(Directory.GetDirectories(demos).Select(async directory =>
 {
-    var (template, paths) = pair;
+    var template = Path.GetFileName(directory);
     // The README image shows the first screen of the home page.
     await Capture($"{template}/", $"{template}.png", 1280, ColorScheme.Light, fullPage: false);
-    foreach (var path in paths)
+    foreach (var file in Directory.EnumerateFiles(directory, "*.html", SearchOption.AllDirectories))
     {
+        var path = Path.GetRelativePath(directory, file).Replace('\\', '/').Replace("index.html", "");
         var name = path is "" ? "home" : path.Replace(".html", "").TrimEnd('/').Replace('/', '-');
         await Capture($"{template}/{path}", $"{template}/{name}.webp", 1280, ColorScheme.Light);
         await Capture($"{template}/{path}", $"{template}/{name}-dark.webp", 1280, ColorScheme.Dark);
