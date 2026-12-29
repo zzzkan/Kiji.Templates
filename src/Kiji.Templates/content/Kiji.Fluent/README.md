@@ -1,6 +1,6 @@
 # Kiji.Fluent
 
-A corporate website with [Fluent UI Blazor](https://github.com/microsoft/fluentui-blazor), searchable resources, and responsive light/dark layouts.
+A corporate website with [Fluent UI Blazor](https://github.com/microsoft/fluentui-blazor). It has a home page, a searchable resource library, responsive light and dark layouts, and a sitemap.
 
 Create a site:
 
@@ -23,12 +23,18 @@ document metadata, so translate the page text yourself.
 
 ## Make it yours
 
-- Replace the sample content in `Pages/Home.razor` and `Layout/MainLayout.razor`.
-- Edit resource links and categories in `Models/Resource.cs`.
-- Adjust page spacing in `wwwroot/css/app.css`. Components use Fluent UI's
-  default theme, which follows the system's light/dark preference.
-- Edit search and filters in `Pages/Home.razor.js`. Use JavaScript for browser
-  interactions; Blazor's `@onclick` and `@bind` do not run on this static site.
+- Replace the sample text in `Pages/Home.razor`.
+- Edit resource links and categories in `Models/Resource.cs`. The home page shows
+  the first three, and `/resources/` shows them all.
+- Change the header, footer, and navigation links in `Layout/MainLayout.razor`.
+- Adjust the design in `wwwroot/css/app.css`. Colors use Fluent UI's theme
+  tokens, which follow the system's light or dark setting.
+- Edit search and filters in `Pages/Resources.razor.js`. The page address keeps the
+  current filter, so you can link to `/resources/?category=Design` or
+  `/resources/?q=components`.
+
+This is a static site. Use JavaScript for browser interactions, because Blazor's
+`@onclick` and `@bind` do not run.
 
 ## Publish
 

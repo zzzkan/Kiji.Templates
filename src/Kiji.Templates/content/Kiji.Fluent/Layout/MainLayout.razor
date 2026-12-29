@@ -4,22 +4,36 @@
 
 <a class="skip-link" href="#main-content">Skip to content</a>
 <header class="site-header">
-    <FluentStack Wrap="true" HorizontalGap="16" VerticalGap="8" HorizontalAlignment="HorizontalAlignment.SpaceBetween" VerticalAlignment="VerticalAlignment.Center">
-        <a class="brand" href="@Site.ResolveUrl("").AbsolutePath"><span aria-hidden="true">🏢</span> @Site.Name</a>
-        <nav aria-label="Main navigation">
-            <FluentStack Wrap="true" HorizontalGap="16" VerticalGap="8">
-                <a href="@Site.ResolveUrl("").AbsolutePath" aria-current="@(Page.Url.AbsolutePath == Site.ResolveUrl("").AbsolutePath ? "page" : null)">Overview</a>
-                <a href="@Site.ResolveUrl("").AbsolutePath#services">Capabilities</a>
-                <a href="@Site.ResolveUrl("").AbsolutePath#resources">Resources</a>
-                <a href="@Site.ResolveUrl("").AbsolutePath#plan">Plan your project</a>
-            </FluentStack>
-        </nav>
-    </FluentStack>
+    <a class="brand" href="@HomePath"><span aria-hidden="true">🏢</span> @Site.Name</a>
+    <nav aria-label="Main">
+        @foreach (var (text, path) in Links)
+        {
+            <a href="@path" aria-current="@(path == Page.Url.AbsolutePath ? "page" : null)">@text</a>
+        }
+    </nav>
 </header>
 <main id="main-content" tabindex="-1">@Body</main>
 <footer class="site-footer">
-    <FluentStack Wrap="true" HorizontalAlignment="HorizontalAlignment.SpaceBetween">
-        <span>@Site.Name</span>
-        <a href="@Site.ResolveUrl("").AbsolutePath#plan">Plan your project</a>
-    </FluentStack>
+    <div>
+        <strong><span aria-hidden="true">🏢</span> @Site.Name</strong>
+        <p>@Site.Description</p>
+    </div>
+    <nav aria-label="Footer">
+        @foreach (var (text, path) in Links)
+        {
+            <a href="@path">@text</a>
+        }
+    </nav>
 </footer>
+
+@code {
+    private string HomePath => Site.ResolveUrl("").AbsolutePath;
+
+    private (string Text, string Path)[] Links =>
+    [
+        ("Overview", HomePath),
+        ("Capabilities", $"{HomePath}#services"),
+        ("Resources", Site.ResolveUrl("resources/").AbsolutePath),
+        ("Plan your project", $"{HomePath}#plan"),
+    ];
+}
