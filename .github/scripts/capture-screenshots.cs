@@ -1,4 +1,4 @@
-#:package Microsoft.Playwright@1.64.1
+#:package Microsoft.Playwright@1.65.2
 // Playwright serializes messages through reflection, which file-based apps turn off by default.
 #:property PublishAot=false
 

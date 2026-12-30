@@ -52,7 +52,11 @@ public abstract class PublishedSiteTest(TemplateFixture fixture) : PageTest
             {
                 if (response.Status >= 400) errors.Enqueue($"{response.Status} {response.Url}");
             };
-            Page.RequestFailed += (_, request) => errors.Enqueue($"{request.Failure} {request.Url}");
+            Page.RequestFailed += (_, request) =>
+            {
+                // Leaving a page aborts the requests that it has not finished.
+                if (request.Failure != "net::ERR_ABORTED") errors.Enqueue($"{request.Failure} {request.Url}");
+            };
             Page.Request += (_, request) =>
             {
                 var isPrism = template is "blog" or "doc"
