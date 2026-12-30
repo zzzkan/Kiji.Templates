@@ -4,7 +4,7 @@
   "classifications": ["Web", "Static Site"],
   "identity": "Kiji.Doc",
   "name": "Kiji Doc",
-  "description": "A Markdown documentation site with ordered navigation, code highlighting, and responsive light/dark layouts.",
+  "description": "A Markdown documentation site with sectioned navigation, page outlines, callouts, code highlighting, and responsive light/dark layouts.",
   "shortName": "kiji-doc",
   "sourceName": "Kiji.Doc",
   "preferNameDirectory": true,

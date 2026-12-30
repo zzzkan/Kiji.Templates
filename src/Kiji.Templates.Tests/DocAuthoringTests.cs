@@ -54,6 +54,49 @@ public sealed class DocAuthoringTests(TemplateFixture fixture)
         }
     }
 
+    [Fact]
+    public async Task SectionsGroupNavigationAndPreviousNextLinks()
+    {
+        var site = await fixture.GenerateSite("doc", subpath: true, scenario: "sections");
+        var content = Path.Combine(site.Project, "content");
+        Directory.Delete(content, recursive: true);
+        Directory.CreateDirectory(content);
+        foreach (var (slug, frontMatter) in new[]
+        {
+            ("api", "section: Reference\norder: 20"),
+            ("install", "section: Guides\norder: 10"),
+            ("upgrade", "section: Guides\norder: 30"),
+            ("blank-section", "section:\norder: 40"),
+            ("no-section", "order: 50"),
+        })
+            await File.WriteAllTextAsync(Path.Combine(content, $"{slug}.md"),
+                $"---\ntitle: {slug}\n{frontMatter}\n---\n\n## Only heading\n", TestContext.Current.CancellationToken);
+        await fixture.Publish(site);
+
+        Assert.Equal(["blank-section", "no-section", "Guides", "install", "upgrade", "Reference", "api"],
+            Texts(Regex.Match(await ReadPage("docs/api/"), "<nav class=\"side-nav\".*?</nav>", RegexOptions.Singleline).Value));
+        Assert.Equal(["Guides", "Reference"],
+            Regex.Matches(await ReadPage(""), "<h2[^>]*>(.*?)</h2>").Select(match => match.Groups[1].Value));
+
+        string[] order = ["blank-section", "no-section", "install", "upgrade", "api"];
+        for (var index = 0; index < order.Length; index++)
+        {
+            var html = await ReadPage($"docs/{order[index]}/");
+            Assert.Equal(index > 0 ? $"{site.Prefix}docs/{order[index - 1]}/" : null, LinkTo(html, "prev"));
+            Assert.Equal(index + 1 < order.Length ? $"{site.Prefix}docs/{order[index + 1]}/" : null, LinkTo(html, "next"));
+            Assert.DoesNotContain("On this page", html);
+        }
+
+        Task<string> ReadPage(string path) =>
+            File.ReadAllTextAsync(Path.Combine(site.Output, path, "index.html"), TestContext.Current.CancellationToken);
+
+        static string[] Texts(string html) => Regex.Replace(html, "<[^>]+>", "\n")
+            .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+        static string? LinkTo(string html, string rel) =>
+            Regex.Match(html, $"<a href=\"([^\"]+)\" rel=\"{rel}\"") is { Success: true } link ? link.Groups[1].Value : null;
+    }
+
     [Theory]
     [InlineData("missing-title")]
     [InlineData("duplicate-slug")]

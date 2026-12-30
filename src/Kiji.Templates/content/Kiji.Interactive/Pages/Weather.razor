@@ -1,20 +1,26 @@
 @page "/weather/"
 
-<PageHead PageTitle="Weather" Description="Weather forecasts loaded from sample data." />
+<PageHead Title="Weather" Description="Weather forecasts loaded from sample data." />
 
 <h1>Weather</h1>
-<p>This component demonstrates fetching data from the server.</p>
+<p>The browser fetches this forecast from <code>wwwroot/sample-data/weather.json</code>.</p>
 
 <div data-weather data-url="@Assets["sample-data/weather.json"]">
-    <p role="status" hidden><em></em></p>
-    <div class="table-responsive" hidden>
+    <p role="status" class="mb-0"></p>
+    <button type="button" class="btn btn-primary mt-3" data-retry hidden>Try again</button>
+    <div data-forecast hidden>
+        <div class="btn-group btn-group-sm mb-2" role="radiogroup" aria-label="Temperature unit">
+            <input type="radio" class="btn-check" name="unit" id="unit-celsius" value="celsius" autocomplete="off" checked />
+            <label class="btn btn-outline-secondary" for="unit-celsius">Celsius</label>
+            <input type="radio" class="btn-check" name="unit" id="unit-fahrenheit" value="fahrenheit" autocomplete="off" />
+            <label class="btn btn-outline-secondary" for="unit-fahrenheit">Fahrenheit</label>
+        </div>
         <table class="table">
             <caption class="visually-hidden">Weather forecast</caption>
             <thead>
                 <tr>
                     <th scope="col">Date</th>
-                    <th scope="col" aria-label="Temperature in Celsius">Temp. (C)</th>
-                    <th scope="col" aria-label="Temperature in Fahrenheit">Temp. (F)</th>
+                    <th scope="col">Temperature</th>
                     <th scope="col">Summary</th>
                 </tr>
             </thead>

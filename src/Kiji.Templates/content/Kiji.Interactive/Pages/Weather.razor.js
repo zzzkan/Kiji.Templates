@@ -1,32 +1,50 @@
 const weather = document.querySelector('[data-weather]');
 const status = weather.querySelector('[role="status"]');
-const table = weather.querySelector('.table-responsive');
-const body = weather.querySelector('tbody');
+const retry = weather.querySelector('[data-retry]');
+const forecast = weather.querySelector('[data-forecast]');
+const rows = weather.querySelector('tbody');
+const language = document.documentElement.lang;
+const dateFormat = new Intl.DateTimeFormat(language, {
+    weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC',
+});
+let days = [];
 
-status.querySelector('em').textContent = 'Loading...';
-status.hidden = false;
+function showDays() {
+    const unit = forecast.querySelector('input:checked').value;
+    const temperatureFormat = new Intl.NumberFormat(language, {
+        style: 'unit', unit, maximumFractionDigits: 0,
+    });
 
-try {
-    const response = await fetch(weather.dataset.url);
-    if (!response.ok) {
-        throw new Error(`Weather request failed: ${response.status}`);
-    }
-
-    const forecasts = await response.json();
-    for (const forecast of forecasts) {
+    rows.replaceChildren(...days.map((day) => {
+        const temperature = unit === 'celsius' ? day.temperatureC : day.temperatureC * 1.8 + 32;
         const row = document.createElement('tr');
-        const date = new Date(`${forecast.date}T00:00:00`).toLocaleDateString();
-        const temperatureF = 32 + Math.trunc(forecast.temperatureC / 0.5556);
-        for (const value of [date, forecast.temperatureC, temperatureF, forecast.summary]) {
-            const cell = document.createElement('td');
-            cell.textContent = value;
-            row.append(cell);
+        for (const value of [dateFormat.format(new Date(day.date)), temperatureFormat.format(temperature), day.summary]) {
+            row.insertCell().textContent = value;
         }
-        body.append(row);
-    }
-
-    status.hidden = true;
-    table.hidden = false;
-} catch {
-    status.textContent = 'Unable to load the weather forecast.';
+        return row;
+    }));
 }
+
+async function load() {
+    status.textContent = 'Loading...';
+    try {
+        const response = await fetch(weather.dataset.url);
+        if (!response.ok) {
+            throw new Error(`Weather request failed: ${response.status}`);
+        }
+
+        days = await response.json();
+        showDays();
+        status.textContent = '';
+        retry.hidden = true;
+        forecast.hidden = false;
+    } catch (error) {
+        console.error(error);
+        status.textContent = 'Unable to load the weather forecast.';
+        retry.hidden = false;
+    }
+}
+
+forecast.addEventListener('change', showDays);
+retry.addEventListener('click', load);
+await load();

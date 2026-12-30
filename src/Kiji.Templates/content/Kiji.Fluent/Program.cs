@@ -2,6 +2,7 @@ using Kiji;
 using Microsoft.FluentUI.AspNetCore.Components;
 using Kiji.Fluent.Layout;
 using Kiji.Fluent.Pages;
+using Kiji.Sitemaps;
 using Microsoft.Extensions.Hosting;
 
 var builder = StaticSite.CreateBuilder(args);
@@ -17,5 +18,6 @@ builder.UseSiteInfo(new SiteInfo
 builder.Services.AddFluentUIComponents();
 builder.UseDefaultLayout<MainLayout>();
 builder.UseNotFoundPage<NotFound>();
+builder.AddSitemap();
 
 await builder.Build().RunAsync();

@@ -18,7 +18,8 @@ cd MySite
 | `--site-author` | Site author. | `zzzkan` |
 
 The template writes these values to `SiteInfo` in `Program.cs`, where you can
-change them later.
+change them later. `Pages/Home.razor` shows the site name and description on the
+page and in its `<head>`.
 
 Run `dotnet watch` to start a local preview at <http://localhost:8080>.
 The site rebuilds when you edit files. Press `Ctrl+C` to stop.

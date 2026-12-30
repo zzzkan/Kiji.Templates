@@ -10,13 +10,13 @@ Static website templates built with [Kiji](https://github.com/zzzkan/kiji).
 dotnet new install Kiji.Templates
 ```
 
-| Template                              | Short name         | Contents                                                                                                                                            |
-| ------------------------------------- | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Kiji Minimal](#kiji-minimal)         | `kiji-minimal`     | A minimal site with a single home page.                                                                                                             |
-| [Kiji Blog](#kiji-blog)               | `kiji-blog`        | A Markdown blog with posts, general pages, Prism syntax highlighting, and RSS.                                                                      |
-| [Kiji Doc](#kiji-doc)                 | `kiji-doc`         | A Markdown documentation site with ordered navigation, syntax highlighting, and responsive light/dark layouts.                                      |
-| [Kiji Interactive](#kiji-interactive) | `kiji-interactive` | Home, Counter, and Weather pages from the Blazor WebAssembly template, with JavaScript interactions.                                                |
-| [Kiji Fluent](#kiji-fluent)           | `kiji-fluent`      | A corporate website with [Fluent UI Blazor](https://github.com/microsoft/fluentui-blazor), searchable resources, and responsive light/dark layouts. |
+| Template                              | Short name         | Contents                                                                                                                                                     |
+| ------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [Kiji Minimal](#kiji-minimal)         | `kiji-minimal`     | A minimal site with a single home page.                                                                                                                      |
+| [Kiji Blog](#kiji-blog)               | `kiji-blog`        | A Markdown blog with posts, tags, an archive, general pages, Prism syntax highlighting, and RSS.                                                             |
+| [Kiji Doc](#kiji-doc)                 | `kiji-doc`         | A Markdown documentation site with grouped navigation, an outline on each page, syntax highlighting, and responsive light/dark layouts.                      |
+| [Kiji Interactive](#kiji-interactive) | `kiji-interactive` | Home, Counter, and Weather pages from the Blazor template, with JavaScript modules and a light, dark, or automatic color theme.                              |
+| [Kiji Fluent](#kiji-fluent)           | `kiji-fluent`      | A corporate website with [Fluent UI Blazor](https://github.com/microsoft/fluentui-blazor), a searchable resource library, and responsive light/dark layouts. |
 
 ## Kiji Minimal
 
@@ -47,9 +47,10 @@ dotnet new kiji-minimal -o MySite `
 
 [Demo](https://zzzkan.github.io/Kiji.Templates/kiji-blog/)
 
-A blog with dated posts and About and Policy pages written in Markdown. It also
-has inline images, Prism syntax highlighting via CDN, RSS, and automatic
-light/dark colors.
+A blog with dated posts and About and Policy pages written in Markdown. Posts have
+tags, an archive by year, and links to newer and older posts. Drafts stay out of
+the published site. It also has inline images, Prism syntax highlighting via CDN,
+RSS, and automatic light/dark colors.
 
 ![Kiji Blog screenshot](https://raw.githubusercontent.com/zzzkan/Kiji.Templates/main/images/kiji-blog.png)
 
@@ -74,9 +75,10 @@ dotnet new kiji-blog -o MyBlog `
 
 [Demo](https://zzzkan.github.io/Kiji.Templates/kiji-doc/)
 
-A documentation site with Markdown articles, an automatically ordered sidebar
-and home page, a mobile menu that works without JavaScript, Prism syntax
-highlighting via CDN, light/dark colors, and a sitemap.
+A documentation site with Markdown articles. The sidebar and home page group them by
+section, and each article has an outline and previous/next links. It also has callouts,
+code blocks with Copy buttons, Prism syntax highlighting via CDN, a mobile menu that
+works without JavaScript, light/dark colors, and a sitemap.
 
 ![Kiji Doc screenshot](https://raw.githubusercontent.com/zzzkan/Kiji.Templates/main/images/kiji-doc.png)
 
@@ -98,16 +100,18 @@ dotnet new kiji-doc -o MyDocs `
 | `--site-author`      | Site author.                                  | `zzzkan`                                                         |
 
 Add articles as `content/your-topic/index.md` or `content/your-topic.md`, with
-`title`, `description`, and `order` in YAML front matter. Articles publish at
-`docs/your-topic/`, and navigation sorts them by `order`, then by slug. The
-generated README and sample guides cover authoring and deployment.
+`title`, `description`, `section`, and `order` in YAML front matter. Articles publish
+at `docs/your-topic/`. Navigation groups them by `section` and sorts them by `order`,
+then by slug. The generated README and sample guides cover authoring, design changes,
+and deployment.
 
 ## Kiji Interactive
 
 [Demo](https://zzzkan.github.io/Kiji.Templates/kiji-interactive/)
 
-A sample site inspired by the Blazor WebAssembly template,
-with Home, Counter, and Weather pages and JavaScript interactions.
+Home, Counter, and Weather pages from the Blazor template. JavaScript modules next
+to the Razor components make them interactive. Visitors can choose a light, dark, or
+automatic color theme.
 
 ![Kiji Interactive screenshot](https://raw.githubusercontent.com/zzzkan/Kiji.Templates/main/images/kiji-interactive.png)
 
@@ -132,8 +136,8 @@ dotnet new kiji-interactive -o MySite `
 
 [Demo](https://zzzkan.github.io/Kiji.Templates/kiji-fluent/)
 
-A corporate website with [Fluent UI Blazor](https://github.com/microsoft/fluentui-blazor),
-searchable resources, and responsive light/dark layouts.
+A corporate website with [Fluent UI Blazor](https://github.com/microsoft/fluentui-blazor).
+It has a home page, a searchable resource library, and responsive light/dark layouts.
 
 ![Kiji Fluent screenshot](https://raw.githubusercontent.com/zzzkan/Kiji.Templates/main/images/kiji-fluent.png)
 
