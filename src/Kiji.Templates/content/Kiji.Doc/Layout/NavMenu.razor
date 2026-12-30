@@ -2,11 +2,17 @@
 @inject PageInfo Page
 @inject ContentCollection<Article> Articles
 
-<p class="nav-title">Documentation</p>
-<ul>
-    @foreach (var article in Articles.OrderBy(article => article.Content.FrontMatter.Order).ThenBy(article => article.Slug, StringComparer.Ordinal))
+@foreach (var section in Articles.BySection())
+{
+    @if (section.Key.Length > 0)
     {
-        var url = Site.ResolveUrl($"docs/{Uri.EscapeDataString(article.Slug)}/").AbsolutePath;
-        <li><a href="@url" aria-current="@(Page.Url.AbsolutePath == url ? "page" : null)">@article.Content.FrontMatter.Title</a></li>
+        <p>@section.Key</p>
     }
-</ul>
+    <ul>
+        @foreach (var article in section)
+        {
+            var url = Site.ResolveUrl(article.UrlPath).AbsolutePath;
+            <li><a href="@url" aria-current="@(Page.Url.AbsolutePath == url ? "page" : null)">@article.Content.FrontMatter.Title</a></li>
+        }
+    </ul>
+}

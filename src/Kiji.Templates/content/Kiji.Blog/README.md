@@ -1,8 +1,9 @@
 # Kiji.Blog
 
 A Markdown blog with dated posts in `content/posts/` and general pages in
-`content/pages/`. It includes RSS, a generated `sitemap.xml`, inline images,
-Prism syntax highlighting via CDN, and automatic light/dark colors.
+`content/pages/`. It includes tags, an archive by year, RSS, a generated
+`sitemap.xml`, inline images, Prism syntax highlighting via CDN, and automatic
+light/dark colors.
 
 Create a site:
 
@@ -24,6 +25,55 @@ change them later.
 
 Run `dotnet watch` to start a local preview at <http://localhost:8080>.
 The site rebuilds when you edit files. Press `Ctrl+C` to stop.
+
+## Write a post
+
+Add `content/posts/my-post/index.md` or `content/posts/my-post.md`. Both are
+published at `/posts/my-post/`.
+
+```markdown
+---
+title: My post
+description: One sentence about the post.
+date: 2026-06-01
+tags: [notebook, habits]
+---
+
+Write the post here.
+```
+
+| Field | Description |
+| --- | --- |
+| `title` | Required. |
+| `date` | Required for posts. Lists and the feed show the newest post first. |
+| `description` | Shown in post lists, search results, and the feed. |
+| `tags` | Each tag gets a page at `/tags/{tag}/`. A tag cannot contain `/`. Use the same capitalization in every post. |
+
+A page in `content/pages/` has only `title` and `description`. `about.md` is
+published at `/about/`. To link a new page from the menu, edit
+`Layout/MainLayout.razor`.
+
+The home page shows the 5 newest posts, `/posts/` shows all posts and tags, and
+the feed has the 20 newest posts.
+
+## Keep a draft
+
+Start the file or directory name with `_`, such as `content/posts/_my-post.md` or
+`content/posts/_my-post/index.md`. `dotnet watch` shows the draft, and
+`dotnet publish` leaves it out. Remove the `_` to publish it. This also works for
+pages.
+
+## Add an image
+
+Put the image next to `index.md` and use its file name:
+
+```markdown
+![A description of the image](photo.jpg)
+```
+
+Publishing creates smaller WebP versions for small screens.
+
+## Publish
 
 To publish, run `dotnet publish -c Release -o dist` and upload the contents of `dist/`
 to your static host. The site does not need a .NET server.

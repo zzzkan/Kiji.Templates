@@ -1,0 +1,7 @@
+@inject SiteInfo Site
+
+<a href="@Site.ResolveUrl($"tags/{Uri.EscapeDataString(Tag)}/").AbsolutePath">@Tag</a>
+
+@code {
+    [Parameter, EditorRequired] public string Tag { get; set; } = string.Empty;
+}

@@ -1,6 +1,7 @@
 using Kiji;
 using Kiji.Interactive.Layout;
 using Kiji.Interactive.Pages;
+using Kiji.Sitemaps;
 using Microsoft.Extensions.Hosting;
 
 var builder = StaticSite.CreateBuilder(args);
@@ -15,5 +16,6 @@ builder.UseSiteInfo(new SiteInfo
 
 builder.UseDefaultLayout<MainLayout>();
 builder.UseNotFoundPage<NotFound>();
+builder.AddSitemap();
 
 await builder.Build().RunAsync();

@@ -4,9 +4,10 @@
 
 <a class="skip-link" href="#content">Skip to content</a>
 <header class="site-header">
-    <a class="site-name" href="@Site.ResolveUrl("").AbsolutePath">@Site.Name</a>
-    <nav aria-label="Main navigation">
+    <a class="site-name" href="@Site.ResolveUrl("").AbsolutePath"><span aria-hidden="true">📓</span> @Site.Name</a>
+    <nav class="site-nav" aria-label="Main navigation">
         <a href="@Site.ResolveUrl("").AbsolutePath" aria-current="@Current("")">Home</a>
+        <a href="@Site.ResolveUrl("posts/").AbsolutePath" aria-current="@Current("posts/")">Posts</a>
         <a href="@Site.ResolveUrl("about/").AbsolutePath" aria-current="@Current("about/")">About</a>
         <a href="@Site.ResolveUrl("policy/").AbsolutePath" aria-current="@Current("policy/")">Policy</a>
     </nav>
@@ -15,11 +16,16 @@
     @Body
 </main>
 <footer class="site-footer">
-    <small>&copy; @DateTime.UtcNow.Year @(Site.Author), Built with <a
+    <small>&copy; @DateTime.UtcNow.Year @(Site.Author). Built with <a
         href="https://github.com/zzzkan/kiji">Kiji</a>.</small>
 </footer>
 
 @code {
-    private string? Current(string path) =>
-        Page.Url.AbsolutePath == Site.ResolveUrl(path).AbsolutePath ? "page" : null;
+    private string? Current(string path)
+    {
+        var link = Site.ResolveUrl(path).AbsolutePath;
+        return Page.Url.AbsolutePath == link ? "page"
+            : path != "" && Page.Url.AbsolutePath.StartsWith(link, StringComparison.Ordinal) ? "true"
+            : null;
+    }
 }

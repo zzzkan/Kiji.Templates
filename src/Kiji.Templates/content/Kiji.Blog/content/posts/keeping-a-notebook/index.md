@@ -2,6 +2,7 @@
 title: Keeping a notebook
 description: A few simple habits for collecting ideas.
 date: 2026-02-03T09:00:00Z
+tags: [habits, notebook]
 ---
 
 A notebook is useful when it is easy to open and easy to leave. These are the
@@ -32,7 +33,7 @@ A notebook can hold working ideas as well as words. Give a fenced code block a
 language, such as `csharp`, to highlight it:
 
 ```csharp
-var notes = new[] { "Notice something", "Write it down", "Return tomorrow" };
+var notes = new[] { "Notice", "Write", "Return" };
 
 foreach (var note in notes)
 {

@@ -1,6 +1,7 @@
 ---
 title: Getting started
 description: Set up your documentation site and make it your own.
+section: Basics
 order: 10
 ---
 
@@ -34,6 +35,11 @@ builder.UseSiteInfo(new SiteInfo
 });
 ```
 
+> [!TIP]
+> Replace the guides in `content/` one at a time, and keep the rest as working examples
+> until you no longer need them.
+
 ## Next steps
 
-Learn how to [write documentation](../writing/) and [publish your site](../deployment/).
+Learn how to [write documentation](../writing/), [change the design](../customizing/),
+and [publish your site](../deployment/).

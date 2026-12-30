@@ -2,29 +2,27 @@
 @inject PageInfo Page
 
 <div data-nav-menu>
-    <div class="top-row ps-3 navbar navbar-dark">
-        <div class="container-fluid">
-            <a class="navbar-brand" href="@Site.ResolveUrl("").AbsolutePath">@Site.Name</a>
-            <button type="button" title="Navigation menu" class="navbar-toggler" aria-label="Navigation menu"
-                    aria-controls="site-navigation" aria-expanded="true" hidden>
-                <span class="navbar-toggler-icon" aria-hidden="true"></span>
-            </button>
-        </div>
+    <div class="top-row navbar px-4" data-bs-theme="dark">
+        <a class="navbar-brand" href="@Site.ResolveUrl("").AbsolutePath"><span aria-hidden="true">🚀</span> @Site.Name</a>
+        <button type="button" class="navbar-toggler" aria-label="Navigation menu"
+                aria-controls="site-navigation" aria-expanded="false">
+            <span class="navbar-toggler-icon" aria-hidden="true"></span>
+        </button>
     </div>
 
     <div id="site-navigation" class="nav-scrollable">
         <nav class="nav flex-column" aria-label="Main navigation">
-            <div class="nav-item px-3">
+            <div class="nav-item px-2">
                 <a class="@LinkClass("")" href="@Site.ResolveUrl("").AbsolutePath" aria-current="@Current("")">
                     <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Home
                 </a>
             </div>
-            <div class="nav-item px-3">
+            <div class="nav-item px-2">
                 <a class="@LinkClass("counter/")" href="@Site.ResolveUrl("counter/").AbsolutePath" aria-current="@Current("counter/")">
                     <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Counter
                 </a>
             </div>
-            <div class="nav-item px-3">
+            <div class="nav-item px-2">
                 <a class="@LinkClass("weather/")" href="@Site.ResolveUrl("weather/").AbsolutePath" aria-current="@Current("weather/")">
                     <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Weather
                 </a>
@@ -32,6 +30,8 @@
         </nav>
     </div>
 </div>
+
+<script type="module" src="@Assets["Layout/NavMenu.razor.js"]"></script>
 
 @code {
     private string? Current(string path) =>

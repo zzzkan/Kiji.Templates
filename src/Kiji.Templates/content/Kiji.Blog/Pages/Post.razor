@@ -1,21 +1,39 @@
 @page "/posts/{Slug}/"
+@inject SiteInfo Site
 @{
     var frontMatter = PostContent.Content.FrontMatter;
 }
 
 <PageHead Title="@frontMatter.Title" Description="@frontMatter.Description" PublishedAt="@frontMatter.Date" />
 <article>
-    <header class="post-header">
-        <h1>@frontMatter.Title</h1>
-        <time
-        datetime="@frontMatter.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@frontMatter.Date.ToString("dd MMM yyyy", CultureInfo.InvariantCulture)</time>
+    <header class="row">
+        <PostDate Date="@frontMatter.Date" />
+        <div>
+            <h1>@frontMatter.Title</h1>
+            <TagList Tags="@frontMatter.Tags" />
+        </div>
     </header>
     <div class="prose">
         <MarkdownBody Content="PostContent.Content" />
     </div>
 </article>
+@if (Newer is not null || Older is not null)
+{
+    <nav class="post-nav" aria-label="Newer and older posts">
+        @if (Newer is not null)
+        {
+            <a href="@Site.ResolveUrl(Newer.RelativePath).AbsolutePath"><span>Newer</span> @Newer.Content.FrontMatter.Title</a>
+        }
+        @if (Older is not null)
+        {
+            <a class="older" href="@Site.ResolveUrl(Older.RelativePath).AbsolutePath"><span>Older</span> @Older.Content.FrontMatter.Title</a>
+        }
+    </nav>
+}
 
 @code {
     [Parameter] public string Slug { get; set; } = string.Empty;
     [Parameter] public BlogPost PostContent { get; set; } = null!;
+    [Parameter] public BlogPost? Newer { get; set; }
+    [Parameter] public BlogPost? Older { get; set; }
 }
