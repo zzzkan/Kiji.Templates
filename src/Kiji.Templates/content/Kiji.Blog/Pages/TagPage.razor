@@ -1,0 +1,20 @@
+@page "/tags/{Tag}/"
+@inject SiteInfo Site
+@inject ContentCollection<BlogPost> Posts
+
+<PageHead Title="@Heading" Description="@($"{Heading} on {Site.Name}.")" />
+
+<h1>@Heading</h1>
+<ul class="entries">
+    @foreach (var post in Posts.NewestFirst().Where(post => post.Content.FrontMatter.Tags.Contains(Tag)))
+    {
+        <PostEntry Post="@post" />
+    }
+</ul>
+<p><a href="@Site.ResolveUrl("posts/").AbsolutePath">All posts and tags</a></p>
+
+@code {
+    [Parameter] public string Tag { get; set; } = string.Empty;
+
+    private string Heading => $"Posts tagged {Tag}";
+}

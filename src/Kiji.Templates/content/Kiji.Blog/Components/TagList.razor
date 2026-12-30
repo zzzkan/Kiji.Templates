@@ -1,0 +1,13 @@
+@if (Tags.Count > 0)
+{
+    <ul class="tags" aria-label="Tags">
+        @foreach (var tag in Tags)
+        {
+            <li><TagLink Tag="@tag" /></li>
+        }
+    </ul>
+}
+
+@code {
+    [Parameter, EditorRequired] public List<string> Tags { get; set; } = [];
+}

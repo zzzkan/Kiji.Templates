@@ -1,75 +1,335 @@
+/* Colors come from Fluent's theme tokens, which follow the system's light or dark setting. */
 :root {
     color-scheme: light dark;
+    scroll-padding-top: 5rem;
+    --page-gutter: max(1rem, (100% - 72rem) / 2);
 }
 
-main, .site-header, .site-footer {
-    max-width: 1200px;
-    margin-inline: auto;
-    padding: var(--spacingVerticalXXXL) var(--spacingHorizontalXL);
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    font-family: var(--fontFamilyBase, sans-serif);
+}
+
+body, p {
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+h1, h2, h3 {
+    font-weight: 600;
+    line-height: 1.2;
+    text-wrap: balance;
+}
+
+h1 {
+    font-size: clamp(2.25rem, 5vw, 3.25rem);
+}
+
+h2 {
+    font-size: 2rem;
+}
+
+h3 {
+    font-size: 1.25rem;
+}
+
+:focus-visible {
+    outline: 2px solid var(--colorStrokeFocus2, currentcolor);
+    outline-offset: 2px;
+}
+
+.site-header, .site-footer, section {
+    padding: 4rem var(--page-gutter);
+}
+
+.site-header, .site-footer, nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+}
+
+.site-header, .site-footer {
+    justify-content: space-between;
 }
 
 .site-header {
-    border-bottom: var(--strokeWidthThin) solid var(--colorNeutralStroke2);
-}
-
-.site-footer {
-    border-top: var(--strokeWidthThin) solid var(--colorNeutralStroke2);
+    padding-block: 0.75rem;
+    background: var(--colorNeutralBackground1);
+    border-bottom: 1px solid var(--colorNeutralStroke2);
 }
 
 .brand {
-    font-size: var(--fontSizeBase500);
-    font-weight: var(--fontWeightSemibold);
+    color: inherit;
+    font-size: 1.25rem;
+    font-weight: 600;
     text-decoration: none;
 }
 
+nav a {
+    font-size: 0.875rem;
+    padding-block: 0.5rem;
+    border-bottom: 2px solid transparent;
+    color: var(--colorNeutralForeground2);
+    text-decoration: none;
+}
+
+nav a:hover {
+    border-color: var(--colorNeutralStroke1Hover);
+}
+
 nav a[aria-current] {
-    font-weight: var(--fontWeightSemibold);
+    border-color: var(--colorCompoundBrandStroke);
+    color: var(--colorNeutralForeground1);
 }
 
-main > section {
-    margin-bottom: var(--spacingVerticalXXXL);
-    scroll-margin-top: var(--spacingVerticalXXL);
+main {
+    flex: 1;
 }
 
-.hero {
-    padding-block: var(--spacingVerticalXXXL);
+.site-footer {
+    padding-block: 2.5rem;
+    background: var(--colorNeutralBackground3);
+    border-top: 1px solid var(--colorNeutralStroke2);
 }
 
-.eyebrow, .result-count {
-    font-size: var(--fontSizeBase200);
+.site-footer p {
+    margin: 0.25rem 0 0;
     color: var(--colorNeutralForeground2);
 }
 
+.hero {
+    background: linear-gradient(120deg, var(--colorBrandBackground4Static), var(--colorBrandBackgroundStatic));
+    color: var(--colorNeutralForegroundOnBrand);
+}
+
+.hero :focus-visible {
+    outline-color: var(--colorNeutralForegroundOnBrand);
+}
+
+.hero .fluent-grid {
+    align-items: center;
+}
+
+.band {
+    background: var(--colorNeutralBackground2);
+}
+
+.plan {
+    background: var(--colorBrandBackground2);
+}
+
+.lead {
+    max-width: 40rem;
+    margin-bottom: 2rem;
+    font-size: 1.125rem;
+}
+
+.lead:last-child, .steps p {
+    margin-bottom: 0;
+}
+
+.button {
+    display: inline-block;
+    padding: 0.625rem 1.25rem;
+    border: 1px solid;
+    border-color: var(--colorNeutralStroke1);
+    border-radius: var(--borderRadiusMedium);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.button, .button:hover {
+    color: inherit;
+}
+
+.button:hover {
+    background: var(--colorNeutralBackground1Hover);
+}
+
+.hero .button {
+    border-color: currentcolor;
+}
+
+.hero .button:hover {
+    background: var(--colorBrandBackground4Static);
+}
+
+.hero .button-primary, .hero .button-primary:hover {
+    background: var(--colorBrandBackgroundInverted);
+    color: var(--colorBrandBackground3Static);
+}
+
+.hero .button-primary:hover {
+    background: var(--colorBrandBackgroundInvertedHover);
+}
+
+.fluent-card {
+    padding: 1.5rem;
+}
+
+.fluent-card h2 {
+    margin-bottom: 1.25rem;
+    font-size: 1.25rem;
+}
+
+.fluent-card p {
+    margin-bottom: 0;
+    color: var(--colorNeutralForeground2);
+}
+
+.fluent-card h3 {
+    margin: 1rem 0 0.5rem;
+}
+
 .emoji {
-    font-size: var(--fontSizeBase600);
+    font-size: 2rem;
+    line-height: 1;
 }
 
-.focus-list {
-    list-style: none;
+.included {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
     padding: 0;
+    list-style: none;
 }
 
-.result-count {
-    margin-block: var(--spacingVerticalL);
+.included li {
+    display: flex;
+    gap: 1rem;
+}
+
+.resource-card {
+    position: relative;
+}
+
+.resource-card:hover {
+    border-color: var(--colorCompoundBrandStroke);
+    box-shadow: var(--shadow16);
+}
+
+.resource-card a {
+    text-decoration: none;
+}
+
+.resource-card:hover a {
+    text-decoration: underline;
+}
+
+/* Stretch the link so the whole card is clickable. */
+.resource-card a::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+}
+
+section > .fluent-grid + .button {
+    margin-top: 2rem;
+}
+
+.steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+    gap: 2rem;
+    margin: 0;
+    padding: 0;
+    counter-reset: step;
+    list-style: none;
+}
+
+.steps li::before {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin-bottom: 1rem;
+    border-radius: 50%;
+    background: var(--colorBrandBackground);
+    color: var(--colorNeutralForegroundOnBrand);
+    counter-increment: step;
+    content: counter(step);
+    font-weight: 600;
+}
+
+.plan dl {
+    margin: 0;
+}
+
+.plan dl > div {
+    padding-block: 1rem;
+    border-top: 1px solid var(--colorBrandStroke2);
+}
+
+.plan dt {
+    font-size: 1.125rem;
+    font-weight: 600;
+}
+
+.plan dd {
+    margin: 0.25rem 0 0;
+}
+
+.library-tools {
+    align-items: center;
+    margin-top: 1.5rem;
 }
 
 #resource-search {
     width: 100%;
-    padding: var(--spacingVerticalS) var(--spacingHorizontalM);
-    border: var(--strokeWidthThin) solid var(--colorNeutralStroke1);
+    padding: 0.375rem 0.75rem;
+    border: 1px solid var(--colorNeutralStrokeAccessible);
     border-radius: var(--borderRadiusMedium);
     background: var(--colorNeutralBackground1);
     color: var(--colorNeutralForeground1);
 }
 
+#resource-search::placeholder {
+    color: var(--colorNeutralForeground3);
+}
+
+.result-count {
+    margin-block: 1.5rem 1rem;
+    color: var(--colorNeutralForeground2);
+}
+
+@media (scripting: none) {
+    .library-tools {
+        display: none;
+    }
+
+    .resource-card a, nav a {
+        text-decoration: underline;
+    }
+}
+
 .skip-link {
     position: absolute;
     top: -100px;
-    left: var(--spacingHorizontalL);
-    padding: var(--spacingVerticalS) var(--spacingHorizontalS);
+    left: 1rem;
+    z-index: 2;
+    padding: 0.5rem 1rem;
     background: var(--colorNeutralBackground1);
 }
 
 .skip-link:focus {
-    top: var(--spacingVerticalS);
+    top: 0.5rem;
+}
+
+@media (min-width: 40rem) {
+    .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+    }
+
+    nav {
+        column-gap: 1.5rem;
+    }
+
+    nav a {
+        font-size: 1rem;
+    }
 }

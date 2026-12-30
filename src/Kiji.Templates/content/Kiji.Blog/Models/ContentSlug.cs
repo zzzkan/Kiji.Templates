@@ -12,4 +12,6 @@ internal static class ContentSlug
             ? throw new InvalidOperationException($"{path}: name the file, or the directory that contains index.md.")
             : slug;
     }
+
+    public static bool IsDraft(string path) => FromPath(path).StartsWith('_');
 }

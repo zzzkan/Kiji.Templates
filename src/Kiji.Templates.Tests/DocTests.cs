@@ -20,12 +20,18 @@ public sealed class DocTests(TemplateFixture fixture) : PublishedSiteTest(fixtur
         Page.Request += (_, request) => requests.Add(request.Url);
         await Page.GotoAsync(baseUrl);
         await Expect(Page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("Kiji Doc");
+        await Expect(Page).ToHaveTitleAsync("Kiji Doc");
+        var main = Page.GetByRole(AriaRole.Main);
+        await Expect(main.GetByRole(AriaRole.Heading, new() { Level = 2 })).ToHaveTextAsync(["Basics", "Your site"]);
+        await Expect(main.GetByRole(AriaRole.Listitem).GetByRole(AriaRole.Link)).ToHaveTextAsync(
+            ["Getting started", "Writing documentation", "Customizing the site", "Deployment"]);
+        await Page.ScreenshotAsync(new() { Path = Path.Combine(diagnostics, "home-desktop.png"), FullPage = true });
+        await main.GetByRole(AriaRole.Link, new() { Name = "Read the docs" }).ClickAsync();
+        await Expect(Page).ToHaveURLAsync(baseUrl + "docs/getting-started/");
+        await Expect(Page).ToHaveTitleAsync("Getting started - Kiji Doc");
         var navigation = Page.Locator(".side-nav");
         await Expect(navigation.GetByRole(AriaRole.Link)).ToHaveTextAsync(
-            ["Getting started", "Writing documentation", "Deployment"]);
-        await Page.ScreenshotAsync(new() { Path = Path.Combine(diagnostics, "home-desktop.png"), FullPage = true });
-        await navigation.GetByRole(AriaRole.Link, new() { Name = "Getting started" }).ClickAsync();
-        await Expect(Page).ToHaveURLAsync(baseUrl + "docs/getting-started/");
+            ["Getting started", "Writing documentation", "Customizing the site", "Deployment"]);
         await Expect(navigation.Locator("[aria-current=page]")).ToHaveTextAsync("Getting started");
         await Expect(Page.Locator("h1")).ToHaveTextAsync("Getting started");
         await Expect(Page.Locator("link[rel=canonical]")).ToHaveAttributeAsync("href",
@@ -40,9 +46,15 @@ public sealed class DocTests(TemplateFixture fixture) : PublishedSiteTest(fixtur
         await Expect(keyword).Not.ToHaveCSSAsync("color", lightColor);
         await Expect(Page.Locator("body")).Not.ToHaveCSSAsync("background-color", lightBackground);
         await Page.ScreenshotAsync(new() { Path = Path.Combine(diagnostics, "article-dark.png"), FullPage = true });
-        await Page.GetByRole(AriaRole.Main).GetByRole(AriaRole.Link, new() { Name = "write documentation" }).ClickAsync();
+        await main.GetByRole(AriaRole.Link, new() { Name = "write documentation" }).ClickAsync();
         await Expect(Page).ToHaveURLAsync(baseUrl + "docs/writing/");
         await Expect(Page.Locator("h1")).ToHaveTextAsync("Writing documentation");
+        var callout = Page.Locator(".markdown-alert-warning");
+        await Expect(callout.Locator(".markdown-alert-title")).ToHaveTextAsync("Warning");
+        await Expect(callout).Not.ToContainTextAsync("[!WARNING]");
+        await Page.GetByRole(AriaRole.Navigation, new() { Name = "Previous and next articles" })
+            .GetByRole(AriaRole.Link, new() { Name = "Next" }).ClickAsync();
+        await Expect(Page).ToHaveURLAsync(baseUrl + "docs/customizing/");
         await Page.GotoAsync(baseUrl + "404.html");
         await Page.GetByRole(AriaRole.Link, new() { Name = "Back to home" }).ClickAsync();
         await Expect(Page).ToHaveURLAsync(baseUrl);
@@ -56,7 +68,6 @@ public sealed class DocTests(TemplateFixture fixture) : PublishedSiteTest(fixtur
         });
         var mobile = await noJs.NewPageAsync();
         await mobile.GotoAsync(baseUrl);
-        await Expect(mobile.Locator(".side-nav")).ToBeHiddenAsync();
         await Expect(mobile.Locator(".mobile-nav")).ToBeHiddenAsync();
         var menu = mobile.GetByRole(AriaRole.Checkbox, new() { Name = "Toggle documentation menu" });
         await menu.FocusAsync();
@@ -68,9 +79,48 @@ public sealed class DocTests(TemplateFixture fixture) : PublishedSiteTest(fixtur
             .GetByRole(AriaRole.Link, new() { Name = "Getting started" }).ClickAsync();
         await Expect(mobile).ToHaveURLAsync(baseUrl + "docs/getting-started/");
         await Expect(mobile.Locator("h1")).ToHaveTextAsync("Getting started");
+        await Expect(mobile.Locator(".side-nav")).ToBeHiddenAsync();
+        await Expect(mobile.Locator(".outline")).ToBeHiddenAsync();
         Assert.True(await mobile.EvaluateAsync<bool>("document.documentElement.scrollWidth <= innerWidth"));
         await mobile.ScreenshotAsync(new() { Path = Path.Combine(diagnostics, "article-mobile.png"), FullPage = true });
         await mobile.EmulateMediaAsync(new() { ColorScheme = ColorScheme.Dark });
         await mobile.ScreenshotAsync(new() { Path = Path.Combine(diagnostics, "article-mobile-dark.png"), FullPage = true });
+    });
+
+    [Fact]
+    public Task OutlineFollowsHeadings() => VerifySite("doc", subpath: false, async (baseUrl, _) =>
+    {
+        await using var noJs = await Browser.NewContextAsync(new()
+        {
+            JavaScriptEnabled = false,
+            ViewportSize = new() { Width = 1280, Height = 800 },
+        });
+        foreach (var page in new[] { await noJs.NewPageAsync(), Page })
+        {
+            await page.GotoAsync(baseUrl + "docs/writing/");
+            var links = page.GetByRole(AriaRole.Navigation, new() { Name = "On this page" }).GetByRole(AriaRole.Link);
+            var headings = page.GetByRole(AriaRole.Article).Locator("h2, h3");
+            await Expect(links).ToHaveTextAsync(await headings.AllTextContentsAsync());
+            for (var index = 0; index < await links.CountAsync(); index++)
+                await Expect(links.Nth(index)).ToHaveAttributeAsync("href", "#" + await headings.Nth(index).GetAttributeAsync("id"));
+            await links.GetByText("Add a callout").ClickAsync();
+            await Expect(headings.GetByText("Add a callout")).ToBeInViewportAsync();
+        }
+
+        var current = Page.Locator(".outline [aria-current=true]");
+        await Expect(current).ToHaveTextAsync("Add a callout");
+        await Page.EvaluateAsync("scrollTo(0, 0)");
+        await Expect(current).ToHaveTextAsync("Add an article");
+    });
+
+    [Fact]
+    public Task CodeBlocksCanBeCopied() => VerifySite("doc", subpath: false, async (baseUrl, _) =>
+    {
+        await Context.GrantPermissionsAsync(["clipboard-read", "clipboard-write"]);
+        await Page.GotoAsync(baseUrl + "docs/getting-started/");
+        await Page.Locator("pre").First.HoverAsync();
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Copy" }).First.ClickAsync();
+        await Expect(Page.GetByRole(AriaRole.Button, new() { Name = "Copied" })).ToBeVisibleAsync();
+        Assert.Equal("dotnet watch", await Page.EvaluateAsync<string>("navigator.clipboard.readText()"));
     });
 }

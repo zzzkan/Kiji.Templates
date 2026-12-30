@@ -1,7 +1,8 @@
 ---
 title: A first note
 description: Making a little room for writing.
-date: 2026-01-12T09:00:00Z
+date: 2025-12-28T09:00:00Z
+tags: [notebook]
 ---
 
 Every notebook starts with an empty page. This one starts with a small promise:

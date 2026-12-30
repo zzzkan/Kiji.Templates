@@ -1,10 +1,15 @@
 const counter = document.querySelector('[data-counter]');
 const count = counter.querySelector('[data-count]');
-const button = counter.querySelector('button');
+const increment = counter.querySelector('[data-increment]');
+const reset = counter.querySelector('[data-reset]');
 let currentCount = 0;
 
-button.disabled = false;
-button.addEventListener('click', () => {
-    currentCount += 1;
-    count.textContent = String(currentCount);
-});
+function setCount(value) {
+    currentCount = value;
+    count.textContent = String(value);
+    reset.disabled = value === 0;
+}
+
+increment.addEventListener('click', () => setCount(currentCount + 1));
+reset.addEventListener('click', () => setCount(0));
+increment.disabled = false;

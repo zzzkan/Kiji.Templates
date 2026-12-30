@@ -1,17 +1,61 @@
 @page "/docs/{Slug}/"
+@inject SiteInfo Site
 @{
     var frontMatter = Article.Content.FrontMatter;
 }
 
 <PageHead Title="@frontMatter.Title" Description="@frontMatter.Description" />
-<article>
-    <h1>@frontMatter.Title</h1>
-    <div class="doc-content">
-        <MarkdownBody Content="Article.Content" />
+<div class="layout">
+    <div>
+        <article>
+            @if (Article.Section.Length > 0)
+            {
+                <p class="section">@Article.Section</p>
+            }
+            <h1>@frontMatter.Title</h1>
+            @((MarkupString)html)
+        </article>
+        <nav class="pager" aria-label="Previous and next articles">
+            @if (Previous is not null)
+            {
+                <a href="@Site.ResolveUrl(Previous.UrlPath).AbsolutePath" rel="prev">
+                    <span>Previous</span> @Previous.Content.FrontMatter.Title
+                </a>
+            }
+            @if (Next is not null)
+            {
+                <a href="@Site.ResolveUrl(Next.UrlPath).AbsolutePath" rel="next">
+                    <span>Next</span> @Next.Content.FrontMatter.Title
+                </a>
+            }
+        </nav>
     </div>
-</article>
+    @if (outline.Count > 1)
+    {
+        <nav class="outline" aria-labelledby="outline-title">
+            <p id="outline-title">On this page</p>
+            <ul>
+                @foreach (var item in outline)
+                {
+                    <li class="@(item.Level == 3 ? "nested" : null)"><a href="#@item.Id">@item.Title</a></li>
+                }
+            </ul>
+        </nav>
+    }
+</div>
 
 @code {
     [Parameter] public string Slug { get; set; } = string.Empty;
     [Parameter] public Article Article { get; set; } = null!;
+    [Parameter] public Article? Previous { get; set; }
+    [Parameter] public Article? Next { get; set; }
+
+    private string html = string.Empty;
+    private IReadOnlyList<OutlineItem> outline = [];
+
+    protected override async Task OnParametersSetAsync()
+    {
+        html = await Article.Content.RenderAsync();
+        outline = OutlineItem.Parse(html);
+    }
 }
