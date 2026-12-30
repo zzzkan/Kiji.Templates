@@ -1,0 +1,33 @@
+@page "/posts/"
+@inject SiteInfo Site
+@inject ContentCollection<BlogPost> Posts
+
+<PageHead Title="Posts" Description="Every post by year, and every tag." />
+
+<h1>Posts</h1>
+
+<section class="row" aria-labelledby="tags-heading">
+    <h2 id="tags-heading">Tags</h2>
+    <ul class="tags">
+        @foreach (var (tag, count) in Posts.SelectMany(post => post.Content.FrontMatter.Tags).CountBy(tag => tag).OrderBy(tag => tag.Key, StringComparer.OrdinalIgnoreCase))
+        {
+            <li><TagLink Tag="@tag" /> @count</li>
+        }
+    </ul>
+</section>
+
+@foreach (var year in Posts.NewestFirst().GroupBy(post => post.Content.FrontMatter.Date.Year))
+{
+    <section class="row" aria-labelledby="@($"year-{year.Key}")">
+        <h2 id="@($"year-{year.Key}")">@year.Key</h2>
+        <ul class="archive">
+            @foreach (var post in year)
+            {
+                <li>
+                    <PostDate Date="@post.Content.FrontMatter.Date" Format="dd MMM" />
+                    <a href="@Site.ResolveUrl(post.RelativePath).AbsolutePath">@post.Content.FrontMatter.Title</a>
+                </li>
+            }
+        </ul>
+    </section>
+}

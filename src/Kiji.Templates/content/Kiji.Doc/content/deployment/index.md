@@ -1,7 +1,8 @@
 ---
 title: Deployment
 description: Publish static HTML and deploy it at a domain root or subpath.
-order: 30
+section: Your site
+order: 40
 ---
 
 ## Set the public URL
@@ -35,5 +36,5 @@ to use `404.html` for missing pages. When the site is ready, submit
 - Check code examples in light and dark mode.
 - Confirm that the deployed URL matches `BaseUrl`.
 
-The content and navigation work without JavaScript. Syntax highlighting requires
-JavaScript and access to the Prism CDN.
+The content, navigation, and outline work without JavaScript. The **Copy** buttons
+require JavaScript, and syntax highlighting also requires access to the Prism CDN.

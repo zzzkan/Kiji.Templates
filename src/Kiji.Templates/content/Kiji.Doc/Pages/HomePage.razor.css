@@ -1,40 +1,97 @@
-/* ---------- home ---------- */
-
 .hero {
-    padding-bottom: 1rem;
-    border-bottom: 1px solid var(--rule);
+    max-width: 44rem;
+    padding: 2.5rem 0 4rem;
 }
 
 .hero h1 {
-    margin-bottom: 0.75rem;
+    margin-bottom: 1rem;
+    font-size: clamp(2.25rem, 8vw, 3.75rem);
+    line-height: 1.1;
 }
 
-.lede {
-    font-size: 1.08rem;
+.hero p {
+    margin: 0 0 2rem;
     color: var(--ink-2);
-    max-width: 38rem;
+    font-size: 1.25rem;
+    line-height: 1.5;
 }
 
-.pitch {
+.hero a {
+    display: inline-block;
+    padding: 0.6rem 1.25rem;
+    border-radius: 8px;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.hero a:hover {
+    background: var(--accent-hover);
+}
+
+section {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
-    grid-template-rows: auto auto;
-    gap: 0.5rem 2.5rem;
+    grid-template-columns: 14rem minmax(0, 1fr);
+    gap: 1rem 3rem;
+    padding: 2rem 0;
+    border-top: 1px solid var(--rule);
 }
 
-.pitch article {
+h2 {
+    margin: 0;
+    font-size: 1.25rem;
+}
+
+ul {
     display: grid;
-    grid-row: span 2;
-    grid-template-rows: subgrid;
+    grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr));
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
 }
 
-.pitch h2 {
-    margin-bottom: 0.4rem;
-    font-size: 1.05rem;
+ul:first-child {
+    grid-column: 1 / -1;
 }
 
-.pitch p {
+li {
+    position: relative;
+    padding: 1.25rem;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    background: var(--surface);
+}
+
+li:hover {
+    border-color: var(--accent);
+}
+
+li a {
+    font-weight: 600;
+    text-decoration: none;
+}
+
+li a::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+}
+
+li p {
+    margin: 0.25rem 0 0;
     color: var(--ink-2);
-    font-size: 0.96rem;
-    margin: 0.15rem 0 0;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+}
+
+@media (max-width: 52rem) {
+    .hero {
+        padding: 1.5rem 0 3rem;
+    }
+
+    section {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }

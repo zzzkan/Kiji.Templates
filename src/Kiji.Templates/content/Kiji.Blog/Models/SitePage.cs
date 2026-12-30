@@ -8,9 +8,9 @@ public sealed record SitePage(string Slug, MarkdownContent<PageFrontMatter> Cont
     {
         if (string.IsNullOrWhiteSpace(content.FrontMatter.Title))
         {
-            throw new InvalidOperationException($"{content.Path}: pages require a title.");
+            throw new InvalidOperationException($"{content.Id}: pages require a title.");
         }
 
-        return new SitePage(ContentSlug.FromPath(content.Path), content);
+        return new SitePage(ContentSlug.FromPath(content.Id), content);
     }
 }

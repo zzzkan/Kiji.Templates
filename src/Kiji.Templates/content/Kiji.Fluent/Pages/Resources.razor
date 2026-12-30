@@ -1,0 +1,43 @@
+@page "/resources/"
+@using Kiji.Fluent.Models
+
+<PageHead Title="Resources" Description="Guides for planning, designing, and publishing a website." />
+
+<section class="hero">
+    <h1>Resources</h1>
+    <p class="lead">Guides for planning, designing, and publishing a website.</p>
+</section>
+
+<section aria-labelledby="library-title">
+    <h2 id="library-title">Browse the library</h2>
+    <FluentGrid Class="library-tools" Spacing="2">
+        <FluentGridItem Xs="12" Md="8">
+            <FluentStack Wrap="true" HorizontalGap="8" VerticalGap="8" role="group" aria-label="Filter resources">
+                @foreach (var category in Resource.All.Select(resource => resource.Category).Distinct().Order().Prepend("All"))
+                {
+                    <FluentButton Appearance="@(category == "All" ? ButtonAppearance.Primary : ButtonAppearance.Outline)"
+                                  role="button" data-category-filter="@category" aria-pressed="@(category == "All" ? "true" : "false")">@category</FluentButton>
+                }
+            </FluentStack>
+        </FluentGridItem>
+        <FluentGridItem Xs="12" Md="4">
+            @* FluentTextInput needs Blazor interop to label its shadow input. *@
+            <input id="resource-search" type="search" aria-label="Search resources" placeholder="Search resources" />
+        </FluentGridItem>
+    </FluentGrid>
+    <p class="result-count" role="status" data-result-count>@Resource.All.Count resources</p>
+    <FluentGrid Spacing="3">
+        @foreach (var resource in Resource.All)
+        {
+            <FluentGridItem Xs="12" Sm="6" Md="4" data-resource data-category="@resource.Category">
+                <ResourceCard Item="resource" />
+            </FluentGridItem>
+        }
+    </FluentGrid>
+    <div data-empty hidden>
+        <h3>No matching resources</h3>
+        <p>Try another search, or clear the filters to see the full library.</p>
+        <FluentButton role="button" data-reset>Clear filters</FluentButton>
+    </div>
+</section>
+<script type="module" src="@Assets["Pages/Resources.razor.js"]"></script>

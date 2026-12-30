@@ -1,7 +1,7 @@
 @inject SiteInfo Site
 @inject PageInfo Page
 
-<PageTitle>@PageTitle</PageTitle>
+<PageTitle>@DisplayTitle</PageTitle>
 
 <HeadContent>
     <meta charset="utf-8" />
@@ -21,7 +21,7 @@
     <meta name="description" content="@PageDescription" />
     <meta name="author" content="@Site.Author" />
     <link rel="canonical" href="@Page.Url.AbsoluteUri" />
-    <meta property="og:title" content="@PageTitle" />
+    <meta property="og:title" content="@DisplayTitle" />
     <meta property="og:description" content="@PageDescription" />
     <meta property="og:url" content="@Page.Url.AbsoluteUri" />
     <meta property="og:site_name" content="@Site.Name" />
@@ -35,10 +35,10 @@
 @code {
     private const string PrismBaseUrl = "https://cdn.jsdelivr.net/npm/prismjs@1.30.0";
 
-    [Parameter, EditorRequired] public string Title { get; set; } = string.Empty;
+    [Parameter] public string? Title { get; set; }
     [Parameter] public string? Description { get; set; }
     [Parameter] public DateTimeOffset? PublishedAt { get; set; }
 
-    private string PageTitle => $"{Title} - {Site.Name}";
-    private string? PageDescription => string.IsNullOrWhiteSpace(Description) ? Site.Description : Description;
+    private string DisplayTitle => Title is null ? Site.Name : $"{Title} - {Site.Name}";
+    private string PageDescription => string.IsNullOrWhiteSpace(Description) ? Site.Description : Description;
 }

@@ -1,0 +1,10 @@
+<div class="theme-toggle btn-group btn-group-sm" role="radiogroup" aria-label="Color theme" data-theme-toggle>
+    @foreach (var theme in new[] { "Light", "Dark", "Auto" })
+    {
+        var value = theme.ToLowerInvariant();
+        <input type="radio" class="btn-check" name="theme" id="theme-@value" value="@value" autocomplete="off" />
+        <label class="btn btn-outline-secondary" for="theme-@value">@theme</label>
+    }
+</div>
+
+<script type="module" src="@Assets["Layout/ThemeToggle.razor.js"]"></script>

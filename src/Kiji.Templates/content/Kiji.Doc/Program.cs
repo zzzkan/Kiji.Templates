@@ -4,6 +4,7 @@ using Kiji.Doc.Models;
 using Kiji.Doc.Pages;
 using Kiji.Markdown;
 using Kiji.Sitemaps;
+using Markdig;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
@@ -18,10 +19,20 @@ builder.UseSiteInfo(new SiteInfo
 });
 
 builder.AddMarkdownContent<FrontMatter, Article>(Article.Create);
+builder.Services.Configure<MarkdownOptions>(options => options.Pipeline.UseAlertBlocks());
 builder.UseDefaultLayout<MainLayout>();
 builder.UseNotFoundPage<NotFoundPage>();
-builder.AddPageParameters<ArticlePage>(services => services.GetRequiredService<ContentCollection<Article>>()
-    .Select(article => new { article.Slug, Article = article }));
+builder.AddPageParameters<ArticlePage>(services =>
+{
+    var articles = services.GetRequiredService<ContentCollection<Article>>().InOrder().ToArray();
+    return articles.Select((article, index) => new
+    {
+        article.Slug,
+        Article = article,
+        Previous = index > 0 ? articles[index - 1] : null,
+        Next = index + 1 < articles.Length ? articles[index + 1] : null,
+    });
+});
 builder.AddSitemap();
 
 await builder.Build().RunAsync();
