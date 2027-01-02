@@ -113,7 +113,9 @@ or one of its files fails.
 
 ## Releases
 
-[Release](../../../.github/workflows/release.yml) packs only after a successful CI
-run from a push to `main` for the tagged commit. It packs once and publishes through
-NuGet trusted publishing without repeating the Linux tests. If this check blocks a
-release, rerun Release after that CI run succeeds. Pages deploys independently.
+[Release](../../../.github/workflows/release.yml) packs once and fails unless the
+package version equals the tag. It then waits for the approval of the `nuget`
+environment, requires the newest CI run on `main` for the tagged commit to have passed,
+and publishes through NuGet trusted publishing without repeating the Linux tests. If
+the CI check blocks a release, rerun the failed job after CI succeeds. Pages deploys
+independently.
