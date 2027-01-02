@@ -6,7 +6,7 @@ public sealed record Resource(string Title, string Category, string Description,
     [
         new("Create your first site", "Build",
             "Set up a Kiji project and learn how pages, layouts, and content fit together.",
-            "https://kiji-docs.zzzkan.workers.dev/docs/getting-started/", "🏗️"),
+            "https://kiji.zzzkan.me/docs/getting-started/", "🏗️"),
         new("Fluent UI Blazor components", "Design",
             "Browse the components used on this site, with live examples and code.",
             "https://www.fluentui-blazor.net/", "🎨"),
