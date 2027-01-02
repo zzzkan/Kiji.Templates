@@ -56,6 +56,19 @@ published at `/about/`. To link a new page from the menu, edit
 The home page shows the 5 newest posts, `/posts/` shows all posts and tags, and
 the feed has the 20 newest posts.
 
+## Change how dates look
+
+Dates use the culture that `Program.cs` sets, not the language of your computer, so
+every machine publishes the same dates. For example, for Japanese month names:
+
+```csharp
+CultureInfo.DefaultThreadCurrentCulture = CultureInfo.GetCultureInfo("ja-JP");
+```
+
+The order of day, month, and year is a format such as `dd MMM yyyy`. Change it in
+`Components/PostDate.razor`, and in `Pages/Archive.razor` for the archive. For
+Japanese, use `yyyy年M月d日` and `M月d日`.
+
 ## Keep a draft
 
 Start the file or directory name with `_`, such as `content/posts/_my-post.md` or

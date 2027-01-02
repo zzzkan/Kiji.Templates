@@ -1,3 +1,4 @@
+using System.Net;
 using System.Xml.Linq;
 using System.Text.RegularExpressions;
 using Xunit;
@@ -91,6 +92,22 @@ public sealed class BlogAuthoringTests(TemplateFixture fixture)
             Assert.DoesNotContain(items, item => item.Element("title")!.Value == page.Slug);
             Assert.Contains($"https://example.com{site.Prefix}{page.Slug}/", sitemapUrls);
         }
+    }
+
+    [Fact]
+    public async Task DatesFollowTheCultureSetInProgram()
+    {
+        var site = await fixture.GenerateSite("blog", subpath: false, scenario: "culture");
+        var programPath = Path.Combine(site.Project, "Program.cs");
+        var program = await File.ReadAllTextAsync(programPath, TestContext.Current.CancellationToken);
+        await File.WriteAllTextAsync(programPath, program.Replace(
+            "DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;",
+            "DefaultThreadCurrentCulture = CultureInfo.GetCultureInfo(\"ja-JP\");"), TestContext.Current.CancellationToken);
+        await fixture.Publish(site);
+
+        var home = WebUtility.HtmlDecode(
+            await File.ReadAllTextAsync(Path.Combine(site.Output, "index.html"), TestContext.Current.CancellationToken));
+        Assert.Contains("<time datetime=\"2026-05-09\">09 5月 2026</time>", home);
     }
 
     [Fact]

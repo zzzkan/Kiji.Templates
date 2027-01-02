@@ -1,4 +1,4 @@
-<time datetime="@Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@Date.ToString(Format, CultureInfo.InvariantCulture)</time>
+<time datetime="@Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@Date.ToString(Format)</time>
 
 @code {
     [Parameter, EditorRequired] public DateTimeOffset Date { get; set; }

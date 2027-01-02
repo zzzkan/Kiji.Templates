@@ -1,3 +1,4 @@
+using System.Globalization;
 using Kiji;
 using Kiji.Blog.Layout;
 using Kiji.Blog.Models;
@@ -7,6 +8,9 @@ using Kiji.Markdown;
 using Kiji.Sitemaps;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+
+// Dates use this culture on every machine. For example, Japanese is CultureInfo.GetCultureInfo("ja-JP").
+CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
 
 var builder = StaticSite.CreateBuilder(args);
 builder.UseSiteInfo(new SiteInfo

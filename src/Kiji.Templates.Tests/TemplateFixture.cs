@@ -119,6 +119,8 @@ public sealed class TemplateFixture : IAsyncLifetime
         var command = Cli.Wrap("dotnet")
             .WithArguments(arguments)
             .WithWorkingDirectory(Repository)
+            // Published pages must not follow the language of the machine that builds them.
+            .WithEnvironmentVariables(variables => variables.Set("LC_ALL", "de_DE.UTF-8").Set("DOTNET_CLI_UI_LANGUAGE", "en"))
             .WithStandardOutputPipe(PipeTarget.ToStream(Console.OpenStandardOutput()))
             .WithStandardErrorPipe(PipeTarget.ToStream(Console.OpenStandardError()))
             .WithValidation(CommandResultValidation.None);
