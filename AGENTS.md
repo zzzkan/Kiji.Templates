@@ -27,9 +27,11 @@ and failure triage.
 - `Kiji.Templates.Tests` discovers templates from the package and checks generation,
   publishing, and browser behavior. When adding template features, extend only the
   relevant behavior checks. The tests do not use generated-file snapshots.
-- `release.yml` requires a successful CI run from a push to `main` for the tagged
-  commit, then packs once and publishes through NuGet trusted publishing. Linux
-  tests run in CI and are not repeated during release.
+- `release.yml` packs once in a job that cannot log in to nuget.org and requires the
+  package version to equal the tag. A second job waits for the approval of the
+  environment `nuget`, requires the newest `main` CI run for the tagged commit to have
+  passed, and publishes that package through NuGet trusted publishing. Linux tests run
+  in CI and are not repeated during release.
 - Stop every preview process started by verification, even on failure.
 - Keep README.md and generated READMEs limited to template usage. Keep the
   verification instructions in the skill synchronized with the workflows.

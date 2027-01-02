@@ -11,33 +11,54 @@ permissions:
   contents: read
 
 jobs:
-  publish:
+  build:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      actions: read
-      id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
-      - name: Require successful CI for the tagged commit
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          commit=$(git rev-parse HEAD)
-          count=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs" \
-            -f head_sha="$commit" -f branch=main -f event=push -f status=success \
-            --jq '.total_count')
-          if [ "$count" -eq 0 ]; then
-            echo "::error::No successful main CI run for $commit. Rerun Release after CI succeeds."
-            exit 1
-          fi
+          fetch-depth: 0 # MinVer uses Git tags to determine the package version.
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
       - name: Pack the tagged version
-        run: dotnet pack src/Kiji.Templates/Kiji.Templates.csproj -c Release
+        run: dotnet pack src/Kiji.Templates/Kiji.Templates.csproj -c Release -o artifacts/packages
+      - name: Require the package version to equal the tag
+        run: |
+          package="Kiji.Templates.${GITHUB_REF_NAME#v}.nupkg"
+          if [ "$(ls artifacts/packages)" != "$package" ]; then
+            echo "::error::$GITHUB_REF_NAME must produce $package, but it produced $(ls artifacts/packages)."
+            exit 1
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package
+          path: artifacts/packages
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: nuget
+    permissions:
+      actions: read
+      id-token: write
+    steps:
+      - name: Require successful CI for the tagged commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs" \
+            -f head_sha="$GITHUB_SHA" -f branch=main -F per_page=100 \
+            --jq '[.workflow_runs[] | select(.event == "push" or .event == "workflow_dispatch")]
+              | max_by(.run_number) // {} | "\(.status) \(.conclusion) \(.html_url)"')
+          if [[ "$run" != "completed success "* ]]; then
+            echo "::error::The newest main CI run for $GITHUB_SHA has not passed: $run. Rerun this job after CI succeeds."
+            exit 1
+          fi
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package
+          path: artifacts/packages
       - name: NuGet login
         uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
         id: login
@@ -47,7 +68,7 @@ jobs:
         env:
           NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
         run: >-
-          dotnet nuget push "src/Kiji.Templates/bin/Release/*.nupkg"
+          dotnet nuget push "artifacts/packages/Kiji.Templates.${GITHUB_REF_NAME#v}.nupkg"
           --api-key "$NUGET_API_KEY"
           --source https://api.nuget.org/v3/index.json
           --skip-duplicate
