@@ -48,5 +48,5 @@ dotnet publish -c Release -o dist
 Upload the contents of `dist/` to your static host. The site does not need a
 .NET server.
 
-See the [Kiji documentation](https://kiji-docs.zzzkan.workers.dev/) and
+See the [Kiji documentation](https://kiji.zzzkan.me/) and
 [Fluent UI Blazor components](https://www.fluentui-blazor.net/) for more ideas.

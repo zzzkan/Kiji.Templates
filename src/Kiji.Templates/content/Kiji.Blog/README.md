@@ -79,4 +79,4 @@ To publish, run `dotnet publish -c Release -o dist` and upload the contents of `
 to your static host. The site does not need a .NET server.
 
 To learn more about creating pages and customizing your site, see the
-[Kiji documentation](https://kiji-docs.zzzkan.workers.dev/).
+[Kiji documentation](https://kiji.zzzkan.me/).
